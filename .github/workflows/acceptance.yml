@@ -95,6 +95,6 @@ jobs:
           for report in reports:
               print(report["commit"], report["platform"], report["python"], report["sha256"])
               assert report["status"] == "PASS" and report["commit"] == os.environ["GITHUB_SHA"]
-              for key in ("sha256", "outputs", "invalid"):
+              for key in ("sha256", "outputs", "invalid", "reviews"):
                   assert report[key] == reports[0][key], key
           PY

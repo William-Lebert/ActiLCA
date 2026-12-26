@@ -1,0 +1,21 @@
+{
+  "case": "16-water-late",
+  "scope": "scenario",
+  "reference_only": true,
+  "unit": "kWh/m3",
+  "E_kWh": [
+    "1.2",
+    "1"
+  ],
+  "V_m3": [
+    "1",
+    "0.8"
+  ],
+  "intensity": [
+    "1.2",
+    null
+  ],
+  "delta": null,
+  "comparison": "not_comparable",
+  "lcia": "NOT_RUN"
+}

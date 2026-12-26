@@ -2,11 +2,11 @@
 
 LCA Research Suite · 本地研究数据工具 / Local research data tools
 
-**0.1.0 · 验收候选 / Acceptance candidate**
+**0.2.0 · 独立结果核验 / Offline result review**
 
-本版在本地检查和导入 actilca.exchange/1 数据。无需模型、网络、其他仓库或第三方运行库。研究主线为 BiOCl 压电光催化降解四环素。运行程序尚不接受七表采集底稿，不含反应器、训练或真实 LCA 引擎。
+检查并导入研究结果，复核过程贡献和两方案的差值，或按合格净水量核算用电。无需模型、网络、其他仓库或第三方运行库。研究主线为 BiOCl 压电光催化降解四环素。运行程序尚不接受七表采集底稿，不含反应器、训练或真实 LCA 引擎。
 
-Check and import actilca.exchange/1 data offline. The program requires Python 3.11 or later. It has no model, engine or network dependency. The research case concerns piezophotocatalysis. The seven draft collection tables, interactive simulation and training are outside this build.
+Review signed contributions, paired differences and energy per qualified water volume offline. The program requires Python 3.11 or later. It has no model, engine or network dependency. The research case concerns piezophotocatalysis. The seven draft collection tables, interactive simulation and training are outside this build.
 
 ## 从源码构建 / Build from a checkout
 
@@ -18,7 +18,7 @@ From the repository root, build with Python 3.11, pip and setuptools 82.0.1. Use
 python3 -m pip wheel --no-build-isolation --no-deps --no-index -w dist .
 ~~~
 
-[验收流程 / Acceptance protocol](docs/acceptance.md) · [跨平台检查 / CI](../../actions/workflows/acceptance.yml)
+[验收流程 / Acceptance protocol](docs/acceptance.md) · [跨平台检查 / CI](https://github.com/William-Lebert/ActiLCA/actions/workflows/acceptance.yml)
 
 ## 本地试用
 
@@ -26,7 +26,7 @@ python3 -m pip wheel --no-build-isolation --no-deps --no-index -w dist .
 
 ~~~sh
 python3 -m venv .venv
-.venv/bin/python -I -m pip --isolated --disable-pip-version-check install --no-index --no-cache-dir dist/actilca-0.1.0-py3-none-any.whl
+.venv/bin/python -I -m pip --isolated --disable-pip-version-check install --no-index --no-cache-dir dist/actilca-0.2.0-py3-none-any.whl
 .venv/bin/python -I -m actilca inspect examples/valid/generic.csv
 .venv/bin/python -I -m actilca import examples/valid/water.json --output-dir run-001
 .venv/bin/python -I -m actilca inspect run-001/records.csv
@@ -49,6 +49,21 @@ if inspect_file(file)["status"] == "valid":
 
 Only neutral exchange/1 input is accepted. For an unsupported export, map source fields explicitly to the example columns and retain provenance. Never relabel a native solver package as a neutral table. Successful import says nothing about comparability, external verification, environmental superiority or real-world compliance.
 
+## 复核两份结果 / Review a pair
+
+在首个安装步骤后执行。Windows 将解释器路径换成 .venv/Scripts/python.exe。Use the same environment as above. Choose a fresh output directory on each run.
+
+~~~sh
+.venv/bin/python -I -m actilca review examples/review/01-pair/source.json --spec examples/review/01-pair/review.json --output-dir review-01
+.venv/bin/python -I -m actilca review examples/review/14-water/source.json --spec examples/review/14-water/review.json --output-dir review-14
+~~~
+
+打开对应目录的 report.html。01 的乙减甲为 −0.5 kg CO₂e，变化 −5%。14 的 PPC 每批少用 0.20 kWh，按合格交付量计算却多用 0.05 kWh/m³。两者均为合成算例。退出 0 只说明复核流程完成。
+
+Open report.html inside each output folder. The impact example gives −0.5 kg CO₂e and −5%. The water example uses 0.20 kWh less per batch but 0.05 kWh more per qualified cubic metre. Both are synthetic. Always check eligibility and attribution separately.
+
+[双语复核步骤 / Replication card](docs/review.md) · [版本维护 / Maintenance](docs/maintenance.md)
+
 ## 数据约束 / Data constraints
 
 CSV 使用 UTF-8，JSON 的十进制量为字符串，最长 256 字符。两者遵循相同的列定义，详见 examples/valid。保留精确值、缺测、低于检出限、低于定量限、排除和未评价六态。单位允许 g CO2e 到 kg CO2e、Wh 到 kWh、L 到 m3、ug/L 到 mg/L。外部格式须按原始证据手工映射，不自动调用原软件。输入有效不等于可比或达标。
@@ -61,7 +76,7 @@ Build from a clean source directory with setuptools and wheel installed. Run tes
 
 ~~~sh
 python -m pip wheel --no-build-isolation --no-index -w dist .
-python -m pip install --no-index --force-reinstall dist/actilca-0.1.0-py3-none-any.whl
+python -m pip install --no-index --force-reinstall dist/actilca-0.2.0-py3-none-any.whl
 python -I -m unittest discover -s tests -v
 python -I -B -S research/baseline/recompute.py --out reference-run --compare
 ~~~

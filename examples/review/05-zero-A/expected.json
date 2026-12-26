@@ -1,0 +1,26 @@
+{
+  "case": "05-zero-A",
+  "scope": "scenario",
+  "reference_only": true,
+  "unit": "kg CO2e",
+  "T": [
+    "0",
+    "9.5"
+  ],
+  "S": [
+    "0",
+    "9.5"
+  ],
+  "residual": [
+    "0",
+    "0"
+  ],
+  "comparison": "comparable",
+  "delta": "9.5",
+  "relative_percent": null,
+  "attribution": "complete",
+  "pairs": [
+    "8",
+    "1.5"
+  ]
+}

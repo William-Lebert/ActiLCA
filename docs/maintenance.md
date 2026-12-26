@@ -1,0 +1,10 @@
+# ActiLCA 版本维护 / Version maintenance
+
+| 版本线 | 基线与职责 |
+| --- | --- |
+| 0.1.x | 从 b34bb65c97468cf75af6fc4c287fa87021246053 维护。保留 exchange/1、inspect、import、Python API、退出码及回执。基线通过 [六项 CI](https://github.com/William-Lebert/ActiLCA/actions/runs/51971319548)。 |
+| 0.2.x | 保留 0.1 的正常与失败路径，新增独立核验。review-spec/1 和 review-result/1 分开管理。 |
+
+对影响已交付版本的缺陷，在最早受影响的维护线上保留最小失败样本、修复和对应测试，再将适用修复带到新版本。修改单位、服务、精度或证据含义时先列出影响并复核受影响的输出。补丁需有实际修复，不预占版本。发布前从干净提交构建一次，运行平台矩阵并保存每次运行的提交、安装包摘要与差异。历史研究输出与原安装包单独留存。标签、Release 和归档按维护者授权办理。
+
+The 0.1 line preserves the original exchange and import contract. Reproduce shared defects on the earliest affected line and forward the fix and regression test. Recheck scientific outputs and preserve the original inputs and wheel. A passed test run does not publish a release.

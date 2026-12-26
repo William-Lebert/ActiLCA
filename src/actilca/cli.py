@@ -1,7 +1,7 @@
 import argparse
 import json
 
-from . import __version__, import_file, inspect_file
+from . import __version__, import_file, inspect_file, review_file
 
 
 def main():
@@ -16,14 +16,26 @@ def main():
     load = sub.add_parser("import", help="Export standard records and receipt")
     load.add_argument("file")
     load.add_argument("--output-dir", required=True)
+    review = sub.add_parser("review", help="Review two cases and export a local report")
+    review.add_argument("file")
+    review.add_argument("--spec", required=True)
+    review.add_argument("--output-dir", required=True)
     args = parser.parse_args()
     try:
-        result = (
-            inspect_file(args.file)
-            if args.action == "inspect"
-            else import_file(args.file, output_dir=args.output_dir)
-        )
+        if args.action == "review":
+            result = review_file(args.file, spec=args.spec, output_dir=args.output_dir)
+        elif args.action == "inspect":
+            result = inspect_file(args.file)
+        else:
+            result = import_file(args.file, output_dir=args.output_dir)
         print(json.dumps(result, ensure_ascii=True, allow_nan=False))
     except KeyboardInterrupt:
         return 130
-    return {"valid": 0, "imported": 0, "invalid": 2, "io_error": 1}[result["status"]]
+    return {
+        "reviewed": 0,
+        "internal_error": 1,
+        "valid": 0,
+        "imported": 0,
+        "invalid": 2,
+        "io_error": 1,
+    }[result["status"]]

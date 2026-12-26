@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WIN = os.name == "nt"
 MAC = sys.platform == "darwin"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 
 def sha(path):
@@ -60,6 +60,159 @@ def verify_wheel(wheel):
             b"actilca = actilca.cli:main" in archive.read(prefix + "entry_points.txt"),
             "entry point",
         )
+
+
+def accept_reviews(root, work, module, cli, py, env, run, data, results):
+    """Freeze the product outputs before reading any test-side answers."""
+    from fractions import Fraction
+
+    env["PIEZOLCA_CONFIG"] = str(work / "invalid-provider.json")
+    env["PIEZOLCA_HOME"] = str(work / "missing-provider")
+    results["reviews"] = {}
+    outputs = {}
+
+    def check_files(dest, resp):
+        names = {
+            "totals.csv",
+            "contributions.csv",
+            "issues.csv",
+            "differences.csv",
+            "result.json",
+            "report.html",
+            "manifest.json",
+        }
+        require(
+            names == {x.name for x in dest.iterdir()} == set(resp["artifacts"]), resp
+        )
+        require(
+            all(sha(dest / k) == h for k, h in resp["artifacts"].items()), "receipt"
+        )
+        m = json.loads((dest / "manifest.json").read_bytes())
+        require(set(m["artifacts"]) == names - {"manifest.json"}, "manifest")
+        for k, meta in m["artifacts"].items():
+            require(
+                meta == {"bytes": (dest / k).stat().st_size, "sha256": sha(dest / k)}, k
+            )
+
+    for directory in sorted((ROOT / "examples/review").iterdir()):
+        if not directory.is_dir():
+            continue
+        case = directory.name
+        base = root / case
+        base.mkdir()
+        for f in [next(directory.glob("source.*")), directory / "review.json"]:
+            shutil.copyfile(f, base / f.name)
+        src = next(base.glob("source.*"))
+        spec = base / "review.json"
+        dest = work / case
+        command = [cli] if case.startswith(("01", "14")) else module
+        resp = data(command + ["review", src, "--spec", spec, "--output-dir", dest])
+        require(
+            resp["status"] == "reviewed"
+            and resp["input_sha256"] == sha(src)
+            and resp["spec_sha256"] == sha(spec),
+            resp,
+        )
+        check_files(dest, resp)
+        if case.startswith(("01", "14")):
+            other = data(
+                module
+                + [
+                    "review",
+                    src,
+                    "--spec",
+                    spec,
+                    "--output-dir",
+                    work / (case + "-module"),
+                ]
+            )
+            api = run(
+                [
+                    py,
+                    "-I",
+                    "-c",
+                    "import actilca,json,sys;print(json.dumps(actilca.review_file(sys.argv[1],spec=sys.argv[2],output_dir=sys.argv[3])))",
+                    src,
+                    spec,
+                    work / (case + "-api"),
+                ]
+            )
+            require(not api.stderr and resp == other == json.loads(api.stdout), case)
+        results["reviews"][case] = resp["artifacts"]
+        outputs[case] = json.loads((dest / "result.json").read_bytes())
+    require(len(outputs) == 17, "missing cases")
+    bad = data(
+        module
+        + [
+            "review",
+            root / "01-pair/source.json",
+            "--spec",
+            root / "02-pair-csv/review.json",
+            "--output-dir",
+            work / "bad-spec",
+        ],
+        2,
+    )
+    require(
+        bad["issues"][0]["code"] == "digest_mismatch"
+        and not (work / "bad-spec").exists(),
+        bad,
+    )
+    run([cli, "review", root / "01-pair/source.json"], 2)
+
+    def as_number(v):
+        return Fraction(v) if v is not None else None
+
+    for case, obj in outputs.items():
+        expect = json.loads(
+            (ROOT / "examples/review" / case / "expected.json").read_bytes()
+        )
+        sides = obj["sides"]
+        diff = obj["total_difference"]
+        require(
+            diff["unit"] == expect["unit"]
+            and obj["comparison"] == expect["comparison"]
+            and as_number(diff["value"]) == as_number(expect["delta"]),
+            case,
+        )
+        if "T" in expect:
+            for key, field in [
+                ("T", "total"),
+                ("S", "subtotal"),
+                ("residual", "residual"),
+            ]:
+                require(
+                    [as_number(s[field]["value"]) for s in sides]
+                    == list(map(as_number, expect[key])),
+                    (case, key),
+                )
+            require(
+                obj["attribution"] == expect["attribution"]
+                and as_number(obj["relative_change"]["value"])
+                == as_number(expect["relative_percent"]),
+                case,
+            )
+            pairs = [p["difference"]["value"] for p in obj["pairs"]]
+            if expect["pairs"] is None:
+                require(all(x is None for x in pairs), case)
+            else:
+                require(pairs == expect["pairs"], case)
+        else:
+            for key, field in [
+                ("E_kWh", "energy"),
+                ("V_m3", "water"),
+                ("intensity", "intensity"),
+            ]:
+                require(
+                    [as_number(s[field]["value"]) for s in sides]
+                    == list(map(as_number, expect[key])),
+                    (case, key),
+                )
+            require(obj["lcia"] == "NOT_RUN", case)
+    print(
+        "PASS review: 17 frozen cases, 119 artifacts, CLI/module/API, missing and mismatched declarations",
+        flush=True,
+    )
 
 
 def test(root, wheel, results):
@@ -192,7 +345,12 @@ else:raise RuntimeError('install writable')"""
             "version",
         )
         help_text = run(entry + ["--help"]).stdout
-        require(b"inspect" in help_text and b"import" in help_text, "help")
+        require(
+            b"inspect" in help_text
+            and b"import" in help_text
+            and b"review" in help_text,
+            "help",
+        )
         require(run(entry + ["import"], 2).stdout == b"", "bad arguments")
     require(
         data(module + ["inspect", "absent.csv"], 1)["status"] == "io_error",
@@ -305,6 +463,7 @@ else:raise RuntimeError('install writable')"""
     )
     require(all(sha(p) == h for p, h in originals.items()), "changed input")
     require(sha(root / wheel.name) == sha(wheel), "changed wheel")
+    accept_reviews(root, work, module, cli, py, env, run, data, results)
     # Open test-side expected data only after completing all receiver operations.
     expected = json.loads((ROOT / "examples/reference/expected.json").read_bytes())
     for name, issue in bad:

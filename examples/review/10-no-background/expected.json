@@ -1,0 +1,23 @@
+{
+  "case": "10-no-background",
+  "scope": "scenario",
+  "reference_only": true,
+  "unit": "kg CO2e",
+  "T": [
+    "10",
+    "9.5"
+  ],
+  "S": [
+    "10",
+    "9.5"
+  ],
+  "residual": [
+    "0",
+    "0"
+  ],
+  "comparison": "insufficient_evidence",
+  "delta": null,
+  "relative_percent": null,
+  "attribution": "missing_context",
+  "pairs": null
+}

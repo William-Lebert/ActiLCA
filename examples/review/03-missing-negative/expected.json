@@ -1,0 +1,23 @@
+{
+  "case": "03-missing-negative",
+  "scope": "scenario",
+  "reference_only": true,
+  "unit": "kg CO2e",
+  "T": [
+    "10",
+    "9.5"
+  ],
+  "S": [
+    "10",
+    "10"
+  ],
+  "residual": [
+    "0",
+    "0.5"
+  ],
+  "comparison": "comparable",
+  "delta": "-0.5",
+  "relative_percent": "-5",
+  "attribution": "missing_process",
+  "pairs": null
+}

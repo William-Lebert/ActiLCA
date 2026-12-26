@@ -1,6 +1,6 @@
-# ActiLCA 0.1.0 acceptance
+# ActiLCA 0.2.0 acceptance
 
-The candidate implements AL-0.1/1.1.0. No provider, solver, model server or network setup is needed to use it. A passed import certifies format and internal record consistency only. The optional research fixtures have no runtime dependency on the package.
+The candidate implements AL-0.2/1.0.0 with AL-0.1/1.1.0 regression coverage. No provider, solver, model server or network setup is needed to use it. A passed import certifies format and internal record consistency only. The optional research fixtures have no runtime dependency on the package.
 
 ## Receiver protocol
 
@@ -9,15 +9,15 @@ Start with a clean Git checkout. Use Python 3.11 and setuptools on the build mac
 ~~~sh
 export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct -- src pyproject.toml)
 python -m pip wheel --no-build-isolation --no-index -w dist .
-python -I tools/accept.py dist/actilca-0.1.0-py3-none-any.whl --commit "$(git rev-parse HEAD)" --report acceptance.json
+python -I tools/accept.py dist/actilca-0.2.0-py3-none-any.whl --commit "$(git rev-parse HEAD)" --report acceptance.json
 ~~~
 
 On Windows use a fresh PowerShell window in the checkout. When using a portable interpreter substitute its full executable path for py -3.11.
 
 ~~~powershell
 $sha = git rev-parse HEAD
-Get-FileHash .\dist\actilca-0.1.0-py3-none-any.whl -Algorithm SHA256
-py -3.11 -I .\tools\accept.py .\dist\actilca-0.1.0-py3-none-any.whl --commit $sha --report acceptance.json
+Get-FileHash .\dist\actilca-0.2.0-py3-none-any.whl -Algorithm SHA256
+py -3.11 -I .\tools\accept.py .\dist\actilca-0.2.0-py3-none-any.whl --commit $sha --report acceptance.json
 if ($LASTEXITCODE -ne 0) { throw "Acceptance failed" }
 ~~~
 
@@ -30,4 +30,9 @@ The harness copies only the wheel and synthetic valid and invalid inputs to a te
 - B24–B28 只检验已有外部结果能否被中立表承载，禁止推断已完成原生联调。XB01–XB08 复核环境、材料、化学与装置能耗的兼容范围。
 - B29–B32 分别核对接收端、平台矩阵、双语操作及交付范围。按提交、wheel 和标准记录的摘要比对 macOS 3.11、Windows 3.11、Linux 3.11 和 3.12。独立第三方审查及发布另行登记。
 
-库仅接受 exchange/1。普通十进制文本及其归一化结果上限为 256 个字符。单个标识或来源字段至多 131072 个字符。UTF-8 CSV 以逗号分隔，含双引号的字段整体用双引号包围，字段内双引号写两次。首版不接受跨行字段。JSON 的空值使用 null，CSV 使用空字段。输入中的来源引用应使用可分享的逻辑标识。请勿把私人绝对路径、凭据或受限数据写进标识。
+原表只接受 exchange/1，另以 review-spec/1 提供声明。普通十进制文本及其归一化结果上限为 256 个字符。单个标识或来源字段至多 131072 个字符。UTF-8 CSV 以逗号分隔，含双引号的字段整体用双引号包围，字段内双引号写两次。首版不接受跨行字段。JSON 的空值使用 null，CSV 使用空字段。输入中的来源引用应使用可分享的逻辑标识。请勿把私人绝对路径、凭据或受限数据写进标识。
+
+
+## Review acceptance
+
+Run tools/accept.py as above. The wheel receiver runs all 17 synthetic review cases using only source files and matched specifications before opening test-side expectations. Check all 119 artifact hashes across the four environments. The test suite supplies further negative and domain-specific variants. The review command is the only new CLI operation. Read [the review guide](review.md) for manual replication and limitations. A second reviewer signs only the steps they performed.

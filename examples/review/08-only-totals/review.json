@@ -1,0 +1,46 @@
+{
+  "schema_version": "actilca.review-spec/1",
+  "scope": "scenario",
+  "study_id": "GEN",
+  "reference": "A",
+  "target": "B",
+  "profile": "impact_per_fu",
+  "metric_id": "climate_change",
+  "cases": {
+    "A": {
+      "total_id": "total",
+      "total_origin": "separate_report",
+      "source_ref": "GEN/A/declared-context",
+      "service": "1 kg product G, grade I at gate",
+      "reference_flow": "product-G, grade I",
+      "quality": "grade I",
+      "boundary": "raw materials to plant gate",
+      "database": "demo-db",
+      "database_version": "1",
+      "system_model": "cut-off",
+      "allocation": "mass",
+      "geography": "demo-region",
+      "period": "2030 scenario",
+      "coverage": "unknown",
+      "processes": []
+    },
+    "B": {
+      "total_id": "total",
+      "total_origin": "separate_report",
+      "source_ref": "GEN/B/declared-context",
+      "service": "1 kg product G, grade I at gate",
+      "reference_flow": "product-G, grade I",
+      "quality": "grade I",
+      "boundary": "raw materials to plant gate",
+      "database": "demo-db",
+      "database_version": "1",
+      "system_model": "cut-off",
+      "allocation": "mass",
+      "geography": "demo-region",
+      "period": "2030 scenario",
+      "coverage": "unknown",
+      "processes": []
+    }
+  },
+  "input_sha256": "ce42531ba0a050d278cbc2431626ef9a3e9f331c9af27557135038da318e4fc8"
+}

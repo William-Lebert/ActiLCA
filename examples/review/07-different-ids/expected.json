@@ -1,0 +1,23 @@
+{
+  "case": "07-different-ids",
+  "scope": "scenario",
+  "reference_only": true,
+  "unit": "kg CO2e",
+  "T": [
+    "10",
+    "9.5"
+  ],
+  "S": [
+    "10",
+    "9.5"
+  ],
+  "residual": [
+    "0",
+    "0"
+  ],
+  "comparison": "comparable",
+  "delta": "-0.5",
+  "relative_percent": "-5",
+  "attribution": "unmatched_process",
+  "pairs": null
+}

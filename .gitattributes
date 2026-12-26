@@ -1,2 +1,4 @@
 * text=auto eol=lf
 *.csv -text whitespace=cr-at-eol
+
+examples/review/** -text whitespace=cr-at-eol
