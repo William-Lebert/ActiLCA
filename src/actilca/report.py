@@ -200,14 +200,34 @@ def html(result):
     d = result
     spec = d["declaration"]
     a, b = esc(spec["reference"]), esc(spec["target"])
+    eligibility = {
+        "comparable": "条件可比",
+        "not_comparable": "条件冲突",
+        "insufficient_evidence": "证据不足",
+    }[d["comparison"]]
+    water = "batch_energy_difference" in d
+    if water:
+        basis = "每立方米合格水 / Per qualified cubic metre"
+        note = "仅比较运行用电 / Electricity only · activity_only"
+    else:
+        r = d["sides"][0]["total"]
+        basis = "参照基准 / Reference basis　" + esc(
+            r["fu_value"] + " " + r["fu_unit"] + " · " + r["basis"]
+        )
+        explanation = (
+            "过程差可解释总差"
+            if d["attribution_check"]["complete"]
+            else "完整归因未获支持"
+        )
+        note = f"相对变化 / Relative change　{show(d['relative_change'])}<br>{explanation} / Attribution　{esc(d['attribution'])}"
     parts = [
         f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none'">
 <title>ActiLCA · {b} − {a}</title><style>{CSS}</style></head><body><main>
-<header><small>ActiLCA　/　{esc(d["software_version"])}　 ·　{esc(spec["study_id"])}　 ·　{esc(spec["scope"])}　/　{esc(", ".join(d["evidence_classes"]))}</small>
-<h1>{b} − {a}　结果核验 / Review</h1><b>{esc(d["comparison"])}</b>
+<header><small>ActiLCA　/　{esc(d["software_version"])}　 ·　{esc(spec["study_id"])}<br>声明范围 / Scope　{esc(spec["scope"])}<br>输入证据 / Evidence　{esc(", ".join(d["evidence_classes"]))}</small>
+<h1>{b} − {a}　结果核验 / Review</h1><b>{eligibility} / {esc(d["comparison"])}</b><br>{basis}
 <div class="value">{show(d["total_difference"])}</div>
-相对变化 / Relative change　{show(d["relative_change"])}<br>过程归因 / Attribution　{esc(d["attribution"])}</header>"""
+{note}</header>"""
     ]
     if "batch_energy_difference" in d:
         parts.append(
