@@ -1,0 +1,137 @@
+{
+  "stage": "FROZEN_REFERENCE_ONLY",
+  "valid": {
+    "generic": {
+      "count": 6,
+      "values": [
+        "10",
+        "12",
+        "-2",
+        "9.5",
+        "10",
+        "-0.5"
+      ],
+      "unit": "kg CO2e"
+    },
+    "water": {
+      "count": 4,
+      "values": [
+        "1.2",
+        "1",
+        "1",
+        "0.8"
+      ],
+      "units": [
+        "kWh",
+        "m3",
+        "kWh",
+        "m3"
+      ]
+    },
+    "states": {
+      "count": 6,
+      "state": [
+        "exact",
+        "missing",
+        "below_lod",
+        "below_loq",
+        "excluded",
+        "not_evaluated"
+      ],
+      "values": [
+        "0",
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "limit": [
+        null,
+        null,
+        "0.005",
+        "0.02",
+        null,
+        null
+      ],
+      "unit": "mg/L"
+    }
+  },
+  "invalid": [
+    {
+      "file": "invalid/wrong-unit.csv",
+      "operation": "inspect",
+      "exit": 2,
+      "code": "unit_incompatible",
+      "location": {
+        "csv_line": 5,
+        "column": "unit"
+      }
+    },
+    {
+      "file": "invalid/duplicate.csv",
+      "operation": "inspect",
+      "exit": 2,
+      "code": "duplicate_record",
+      "location": {
+        "csv_line": 6,
+        "column": "record_id"
+      }
+    },
+    {
+      "file": "invalid/orphan.json",
+      "operation": "inspect",
+      "exit": 2,
+      "code": "missing_parent",
+      "location": {
+        "pointer": "/records/4/parent_id"
+      }
+    },
+    {
+      "file": "invalid/bool.json",
+      "operation": "inspect",
+      "exit": 2,
+      "code": "invalid_decimal",
+      "location": {
+        "pointer": "/records/3/value"
+      }
+    },
+    {
+      "file": "invalid/missing-as-zero.csv",
+      "operation": "inspect",
+      "exit": 2,
+      "code": "state_conflict",
+      "location": {
+        "csv_line": 3,
+        "column": "value"
+      }
+    },
+    {
+      "file": "invalid/limit-absent.json",
+      "operation": "inspect",
+      "exit": 2,
+      "code": "limit_required",
+      "location": {
+        "pointer": "/records/3/limit"
+      }
+    },
+    {
+      "file": "invalid/wrong-schema.json",
+      "operation": "inspect",
+      "exit": 2,
+      "code": "unsupported_schema",
+      "location": {
+        "pointer": "/schema_version"
+      }
+    },
+    {
+      "file": "invalid/piezo-native.json",
+      "operation": "inspect",
+      "exit": 2,
+      "code": "unsupported_schema",
+      "location": {
+        "pointer": "/schema_version"
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+﻿schema_version,study_id,case_id,record_id,kind,metric_id,parent_id,process_id,service_id,fu_value,fu_unit,basis,boundary_id,method_id,method_version,state,value,limit,unit,evidence,source_ref
+actilca.exchange/1,STATE,S0,sample,activity,tc_concentration,,,synthetic-quality,1,m3,per_batch,sample,,,exact,0,,ug/L,scenario,quality/T0
+actilca.exchange/1,STATE,S1,sample,activity,tc_concentration,,,synthetic-quality,1,m3,per_batch,sample,,,missing,0,,ug/L,scenario,quality/T1
+actilca.exchange/1,STATE,S2,sample,activity,tc_concentration,,,synthetic-quality,1,m3,per_batch,sample,,,below_lod,,5,ug/L,scenario,quality/T2
+actilca.exchange/1,STATE,S3,sample,activity,tc_concentration,,,synthetic-quality,1,m3,per_batch,sample,,,below_loq,,20,ug/L,scenario,quality/T3
+actilca.exchange/1,STATE,S4,sample,activity,tc_concentration,,,synthetic-quality,1,m3,per_batch,sample,,,excluded,,,ug/L,scenario,quality/T4
+actilca.exchange/1,STATE,S5,sample,activity,tc_concentration,,,synthetic-quality,1,m3,per_batch,sample,,,not_evaluated,,,ug/L,scenario,quality/T5

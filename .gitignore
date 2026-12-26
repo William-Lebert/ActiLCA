@@ -1,0 +1,11 @@
+.local/
+planning/
+output/
+dist/
+build/
+*.egg-info/
+__pycache__/
+.venv/
+.DS_Store
+.ruff_cache/
+acceptance.json

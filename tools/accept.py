@@ -1,0 +1,378 @@
+"""Run the release wheel in an isolated receiver, then compare with test-side answers."""
+
+import argparse
+import hashlib
+import json
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+WIN = os.name == "nt"
+MAC = sys.platform == "darwin"
+VERSION = "0.1.0"
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def require(test, details):
+    if not test:
+        raise AssertionError(details)
+
+
+def verify_wheel(wheel):
+    with zipfile.ZipFile(wheel) as archive:
+        require(archive.testzip() is None, "corrupt wheel")
+        prefix = f"actilca-{VERSION}.dist-info/"
+        for name in archive.namelist():
+            require(name.startswith(("actilca/", prefix)), name)
+            data = archive.read(name)
+            require(
+                not any(
+                    value in data
+                    for value in [
+                        b"/Users/",
+                        b"C:\\Users\\",
+                        b"/home/",
+                        b"OPENAI_API_KEY",
+                    ]
+                ),
+                name,
+            )
+            if name.startswith("actilca/"):
+                require(name.endswith(".py"), name)
+        meta = archive.read(prefix + "METADATA").decode()
+        for field in [
+            "Name: actilca",
+            "Version: " + VERSION,
+            "Requires-Python: >=3.11",
+        ]:
+            require(field in meta.splitlines(), field)
+        require("Requires-Dist:" not in meta, "unexpected dependency")
+        require(
+            b"actilca = actilca.cli:main" in archive.read(prefix + "entry_points.txt"),
+            "entry point",
+        )
+
+
+def test(root, wheel, results):
+    root = root.resolve()
+    shutil.copyfile(wheel, root / wheel.name)
+    for name in ["valid", "invalid"]:
+        shutil.copytree(ROOT / "examples" / name, root / name)
+    originals = {p: sha(p) for p in root.glob("*/*.*")}
+    for p in originals:
+        p.chmod(0o444)
+    work = root / "外部 接收"
+    work.mkdir()
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k.upper()
+        in {
+            "PATH",
+            "SYSTEMROOT",
+            "COMSPEC",
+            "WINDIR",
+            "PATHEXT",
+            "TEMP",
+            "TMP",
+            "LANG",
+            "LC_ALL",
+            "TMPDIR",
+        }
+    }
+    env.update(HOME=str(root), USERPROFILE=str(root), PYTHONUTF8="1")
+    subprocess.run(
+        [sys.executable, "-I", "-m", "venv", "env"], cwd=root, env=env, check=True
+    )
+    bindir = root / "env" / ("Scripts" if WIN else "bin")
+    py = str(bindir / ("python.exe" if WIN else "python"))
+    cli = str(bindir / ("actilca.exe" if WIN else "actilca"))
+    module = [py, "-I", "-m", "actilca"]
+    pip = [py, "-I", "-m", "pip", "--isolated", "--disable-pip-version-check"]
+    install = pip + ["install", "--no-index", "--no-cache-dir", str(root / wheel.name)]
+    blocked = [ROOT, ROOT.parent / "piezoLCA"]
+    for x in [os.getenv("ACTILCA_SOURCE_ROOT"), os.getenv("ACTILCA_SKILL_ROOT")]:
+        if x:
+            blocked.append(Path(x).resolve())
+
+    def run(args, rc=0, protect=True):
+        cmd = [str(a) for a in args]
+        prefix = []
+        if MAC and protect:
+            profile = "(version 1)(allow default)(deny network*)"
+            for path in blocked:
+                profile += (
+                    "(deny file-read* (subpath "
+                    + json.dumps(str(path), ensure_ascii=False)
+                    + "))"
+                )
+            for path in [root / "valid", root / "invalid", root / "env"]:
+                profile += (
+                    "(deny file-write* (subpath "
+                    + json.dumps(str(path), ensure_ascii=False)
+                    + "))"
+                )
+            prefix = ["sandbox-exec", "-p", profile]
+        response = subprocess.run(
+            prefix + cmd, env=env, cwd=work, capture_output=True, check=False
+        )
+        results["commands"].append([cmd, response.returncode])
+        require(
+            response.returncode == rc,
+            (cmd, response.returncode, response.stderr[-1000:], response.stdout[-300:]),
+        )
+        return response
+
+    def data(args, rc=0):
+        result = run(args, rc)
+        require(not result.stderr, result.stderr)
+        obj = json.loads(result.stdout)
+        require(
+            obj["schema_version"] == "actilca.operation/1"
+            and obj["software_version"] == VERSION,
+            obj,
+        )
+        return obj
+
+    run(install, protect=False)
+    results["pip_check"] = run(pip + ["check"]).stdout.decode().strip()
+    results["packages"] = json.loads(run(pip + ["list", "--format=json"]).stdout)
+    origin = (
+        run(
+            [
+                py,
+                "-I",
+                "-c",
+                "import actilca,sys;from pathlib import Path;assert Path(actilca.__file__).is_relative_to(sys.prefix);print(actilca.__file__)",
+            ]
+        )
+        .stdout.decode(errors="replace")
+        .strip()
+    )
+    results["installed"] = origin
+    if MAC:
+        # Probe the actual sandbox used by the receiver, with no external request.
+        probe = """import socket,sys,pathlib
+try:
+ socket.socket().bind(('127.0.0.1',0))
+except PermissionError:pass
+else:raise RuntimeError('network permitted')
+for name in sys.argv[1:]:
+ try:pathlib.Path(name).read_bytes()
+ except PermissionError:pass
+ else:raise RuntimeError('source accessible')
+try:pathlib.Path(sys.prefix,'unexpected').touch()
+except PermissionError:pass
+else:raise RuntimeError('install writable')"""
+        verify = [
+            str(b / "pyproject.toml")
+            for b in blocked
+            if (b / "pyproject.toml").exists()
+        ]
+        verify += [str(b / "README.md") for b in blocked if (b / "README.md").exists()]
+        run([py, "-I", "-c", probe, *verify])
+        results["denied_by_os"] = [
+            "network",
+            "source read",
+            "installation write",
+            "input write",
+        ]
+    for entry in [[cli], module]:
+        require(
+            run(entry + ["--version"]).stdout.strip().decode() == "ActiLCA " + VERSION,
+            "version",
+        )
+        help_text = run(entry + ["--help"]).stdout
+        require(b"inspect" in help_text and b"import" in help_text, "help")
+        require(run(entry + ["import"], 2).stdout == b"", "bad arguments")
+    require(
+        data(module + ["inspect", "absent.csv"], 1)["status"] == "io_error",
+        "missing file",
+    )
+    # Reference answers are deliberately absent on the receiver.
+    results["outputs"] = {}
+    for src in sorted((root / "valid").iterdir()):
+        info = data([cli, "inspect", src])
+        require(info == data(module + ["inspect", src]), "CLI mismatch")
+        api = run(
+            [
+                py,
+                "-I",
+                "-c",
+                "import json,sys,actilca;print(json.dumps(actilca.inspect_file(sys.argv[1])))",
+                src,
+            ]
+        )
+        require(
+            info == json.loads(api.stdout) and info["input_sha256"] == originals[src],
+            info,
+        )
+        first = work / src.name
+        supplied = data([cli, "import", src, "--output-dir", first])
+        require(supplied["status"] == "imported", supplied)
+        receipt = json.loads((first / "receipt.json").read_bytes())
+        require(set(receipt["artifacts"]) == {"records.csv", "records.json"}, receipt)
+        require(
+            all(sha(first / f) == h for f, h in supplied["artifacts"].items()),
+            "digest mismatch",
+        )
+        for f in receipt["artifacts"]:
+            require(
+                data(module + ["inspect", first / f])["counts"]["conversions"] == 0, f
+            )
+        require(
+            data(module + ["import", src, "--output-dir", first], 1)["status"]
+            == "io_error",
+            "overwritten",
+        )
+        results["outputs"][src.name] = receipt["artifacts"]
+        require(receipt["input_sha256"] == originals[src], src)
+    for stem in ["generic", "water", "states"]:
+        require(
+            results["outputs"][stem + ".csv"] == results["outputs"][stem + ".json"],
+            stem,
+        )
+    bad = []
+    for src in sorted((root / "invalid").iterdir()):
+        for cmd in [
+            [cli, "inspect", src],
+            module + ["import", src, "--output-dir", "bad"],
+        ]:
+            invalid = data(cmd, 2)
+            require(invalid["status"] == "invalid" and not (work / "bad").exists(), src)
+            bad.append((src.name, invalid["issues"][0]))
+    # Inject a dead provider configuration and a path that must not be accessed.
+    fake = work / "piezoLCA"
+    fake.mkdir()
+    fake.chmod(0)
+    env["PIEZOLCA_HOME"] = str(fake)
+    env["PIEZOLCA_CONFIG"] = str(fake / "absent.json")
+    try:
+        for src in sorted((root / "valid").iterdir()):
+            dest = work / ("offline-" + src.name)
+            api = run(
+                [
+                    py,
+                    "-I",
+                    "-c",
+                    "import json,sys,actilca;print(json.dumps(actilca.import_file(sys.argv[1],output_dir=sys.argv[2])))",
+                    src,
+                    dest,
+                ]
+            )
+            require(json.loads(api.stdout)["status"] == "imported", "api import")
+            other = json.loads((dest / "receipt.json").read_bytes())
+            first = json.loads((work / src.name / "receipt.json").read_bytes())
+            for field in ["read_utc", "run_id"]:
+                other.pop(field)
+                first.pop(field)
+            require(first == other, src)
+    finally:
+        fake.chmod(0o700)
+    for card in ["zh", "en"]:
+        require(
+            data(module + ["inspect", root / "valid/generic.csv"])["counts"][
+                "conversions"
+            ]
+            == 3,
+            card,
+        )
+        data(module + ["import", root / "valid/water.json", "--output-dir", card])
+        require(
+            data(module + ["inspect", work / card / "records.csv"])["counts"]["records"]
+            == 4,
+            card,
+        )
+        issue = data(module + ["inspect", root / "invalid/wrong-unit.csv"], 2)[
+            "issues"
+        ][0]
+        require(issue["location"] == {"csv_line": 5, "column": "unit"}, issue)
+    run(pip + ["uninstall", "-y", "actilca"], protect=False)
+    require(not Path(cli).exists(), "uninstall")
+    run(install, protect=False)
+    require(
+        data([cli, "inspect", work / "zh/records.json"])["counts"]["records"] == 4,
+        "reinstall",
+    )
+    require(all(sha(p) == h for p, h in originals.items()), "changed input")
+    require(sha(root / wheel.name) == sha(wheel), "changed wheel")
+    # Open test-side expected data only after completing all receiver operations.
+    expected = json.loads((ROOT / "examples/reference/expected.json").read_bytes())
+    for name, issue in bad:
+        case = next(x for x in expected["invalid"] if Path(x["file"]).name == name)
+        require(all(issue[k] == case[k] for k in ("code", "location")), name)
+    for name, match in expected["valid"].items():
+        for suffix in (".csv", ".json"):
+            rows = json.loads((work / (name + suffix) / "records.json").read_bytes())[
+                "records"
+            ]
+            require(len(rows) == match["count"], name)
+            for field in ["value", "unit", "limit", "state"]:
+                compare = match.get(field + "s", match.get(field))
+                if compare is not None:
+                    require(
+                        [r[field] for r in rows]
+                        == (
+                            compare
+                            if isinstance(compare, list)
+                            else [compare] * len(rows)
+                        ),
+                        field,
+                    )
+    results["invalid"] = {name: issue["code"] for name, issue in bad}
+    require(
+        len(results["outputs"]) == 6 and len(results["invalid"]) == 8,
+        "fixture coverage",
+    )
+    command = [py, "-I", "-m", "unittest", "discover", "-s", str(ROOT / "tests"), "-v"]
+    sub = run(command, protect=False)
+    results["unit_tests"] = sub.stderr.decode(errors="replace") + sub.stdout.decode(
+        errors="replace"
+    )
+    print(results["unit_tests"], flush=True)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("wheel", type=Path)
+    ap.add_argument("--report", type=Path, required=True)
+    ap.add_argument("--commit", required=True)
+    args = ap.parse_args()
+    wheel = args.wheel.resolve()
+    results = {
+        "commit": args.commit,
+        "wheel": wheel.name,
+        "sha256": sha(wheel),
+        "python": platform.python_version(),
+        "platform": platform.platform(),
+        "commands": [],
+        "status": "FAIL",
+    }
+    print(
+        "candidate",
+        args.commit,
+        "wheel",
+        results["sha256"],
+        platform.platform(),
+        sys.version,
+        flush=True,
+    )
+    try:
+        verify_wheel(wheel)
+        with tempfile.TemporaryDirectory() as d:
+            test(Path(d), wheel, results)
+        results["status"] = "PASS"
+        print("PASS receiver checks, 6 valid inputs and 8 invalid inputs", flush=True)
+    finally:
+        args.report.write_text(
+            json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )

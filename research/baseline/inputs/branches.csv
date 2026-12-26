@@ -1,0 +1,6 @@
+﻿branch_id,state,weight_in_20,first_if_queried
+b1,fast,10,pass
+b2,medium,4,near
+b3,slow,1,near
+b4,medium,1,far
+b5,slow,4,far

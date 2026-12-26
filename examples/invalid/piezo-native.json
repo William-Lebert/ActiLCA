@@ -1,0 +1,5 @@
+{
+  "schema_version": "piezolca.foreground-batch-result/2",
+  "cases": [],
+  "description": "Foreign schema marker for rejection only. Not a native result."
+}

@@ -1,0 +1,7 @@
+﻿schema_version,study_id,case_id,record_id,kind,metric_id,parent_id,process_id,service_id,fu_value,fu_unit,basis,boundary_id,method_id,method_version,state,value,limit,unit,evidence,source_ref
+actilca.exchange/1,GEN,A,total,total,climate_change,,,reference-product,1,kg,per_fu,scope-G,synthetic-method,1,exact,10,,kg CO2e,scenario,generic/A/0
+actilca.exchange/1,GEN,A,p1,contribution,climate_change,total,process-1,reference-product,1,kg,per_fu,scope-G,synthetic-method,1,exact,12,,kg CO2e,scenario,generic/A/1
+actilca.exchange/1,GEN,A,p2,contribution,climate_change,total,process-2,reference-product,1,kg,per_fu,scope-G,synthetic-method,1,exact,-2,,kg CO2e,scenario,generic/A/2
+actilca.exchange/1,GEN,B,total,total,climate_change,,,reference-product,1,kg,per_fu,scope-G,synthetic-method,1,exact,9500,,kg,scenario,generic/B/0
+actilca.exchange/1,GEN,B,p1,contribution,climate_change,total,process-1,reference-product,1,kg,per_fu,scope-G,synthetic-method,1,exact,10000,,g CO2e,scenario,generic/B/1
+actilca.exchange/1,GEN,B,p2,contribution,climate_change,total,process-2,reference-product,1,kg,per_fu,scope-G,synthetic-method,1,exact,-500,,g CO2e,scenario,generic/B/2

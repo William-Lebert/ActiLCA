@@ -1,0 +1,77 @@
+{
+  "benchmark": "V3-01/1.0.0",
+  "evidence_scope": "synthetic",
+  "evidence_class": "scenario",
+  "mode": "PPC",
+  "pollutant": "tetracycline",
+  "concentration_mass_basis": "tetracycline free compound",
+  "matrix": "fixed synthetic water",
+  "criterion_mg_L": 2,
+  "first_qualifying_rule": "<=",
+  "terminal_location": "after ideal separation, before delivery",
+  "functional_unit_m3": 1,
+  "time_grid_min": 10,
+  "required_probability": 1,
+  "processing_input_W": 120,
+  "electricity_gCO2e_kWh": 500,
+  "observation_Wh": 2,
+  "observation_non_electric_gCO2e": 3,
+  "loss_mL_per_observation": 0,
+  "return_delay_min": 0,
+  "stop_delay_min": 0,
+  "max_observations": 2,
+  "decision_options": [
+    "observe",
+    "skip"
+  ],
+  "forced_stop": [
+    "confirmed_pass",
+    "deadline"
+  ],
+  "signal_sets": [
+    [
+      "pass",
+      "near",
+      "far"
+    ],
+    [
+      "pass",
+      "unmet"
+    ]
+  ],
+  "state_prior": {
+    "fast": "1/2",
+    "medium": "1/4",
+    "slow": "1/4"
+  },
+  "first_signal_given_state": {
+    "fast": {
+      "pass": "1"
+    },
+    "medium": {
+      "near": "4/5",
+      "far": "1/5"
+    },
+    "slow": {
+      "near": "1/5",
+      "far": "4/5"
+    }
+  },
+  "second_signal": "binary exact threshold",
+  "scoring": "scenario only",
+  "lcia_status": "NOT_RUN",
+  "case": "C0",
+  "observation_slots_min": [
+    30,
+    40
+  ],
+  "deadline_min": 50,
+  "initial_mL": 250,
+  "initial_mg_L": 16,
+  "dynamics": "discrete threshold",
+  "threshold_time_min_by_state": {
+    "fast": 30,
+    "medium": 40,
+    "slow": 50
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "benchmark": "V3-01/1.0.0",
+  "case": "B",
+  "evidence_scope": "synthetic",
+  "initial_mL": 250,
+  "initial_mg_L": 16,
+  "criterion_mg_L": 2,
+  "deadline_min": 40,
+  "time_grid_min": 10,
+  "observation_slots_min": [
+    30
+  ],
+  "max_observations": 1,
+  "observation_Wh": 4,
+  "observation_non_electric_gCO2e": 2,
+  "electricity_gCO2e_kWh": 500,
+  "processing_input_W": 120,
+  "dynamics": "first-order",
+  "half_life_min": {
+    "fast": 10,
+    "slow": 12
+  },
+  "state_prior": {
+    "fast": "1/2",
+    "slow": "1/2"
+  },
+  "signal_sets": [
+    [
+      "pass",
+      "unmet"
+    ]
+  ],
+  "loss_fraction_per_observation": [
+    "0",
+    "1/40",
+    "1/20",
+    "3/40"
+  ],
+  "cost_common_gCO2e": 0,
+  "required_probability": 1
+}

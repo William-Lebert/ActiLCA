@@ -1,0 +1,5 @@
+﻿schema_version,study_id,case_id,record_id,kind,metric_id,parent_id,process_id,service_id,fu_value,fu_unit,basis,boundary_id,method_id,method_version,state,value,limit,unit,evidence,source_ref
+actilca.exchange/1,A13,PC,E,activity,operating_electricity,,,synthetic-TC-3-130,1,m3,per_batch,reactor-to-separation,,,exact,1200,,Wh,scenario,A13/PC/E
+actilca.exchange/1,A13,PC,V,activity,qualifying_water,,,synthetic-TC-3-130,1,m3,per_batch,reactor-to-separation,,,exact,1000,,L,scenario,A13/PC/V
+actilca.exchange/1,A13,PPC,E,activity,operating_electricity,,,synthetic-TC-3-130,1,m3,per_batch,reactor-to-separation,,,exact,1000,,Wh,scenario,A13/PPC/E
+actilca.exchange/1,A13,PPC,V,activity,qualifying_water,,,synthetic-TC-3-130,1,m3,per_batch,reactor-to-separation,,,exact,800,,L,scenario,A13/PPC/V
