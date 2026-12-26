@@ -4,10 +4,10 @@ The candidate implements AL-0.1/1.1.0. No provider, solver, model server or netw
 
 ## Receiver protocol
 
-Start with a clean Git checkout. Use Python 3.11 and setuptools on the build machine. Build once and use the same wheel for every receiver. Set SOURCE_DATE_EPOCH to the commit timestamp for a repeatable build. A new directory is required for each imported case. Do not install an editable checkout.
+Start with a clean Git checkout. Use Python 3.11 and setuptools on the build machine. Build once and use the same wheel for every receiver. Set SOURCE_DATE_EPOCH to the last source or packaging commit timestamp for a repeatable build. A new directory is required for each imported case. Do not install an editable checkout.
 
 ~~~sh
-export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct -- src pyproject.toml)
 python -m pip wheel --no-build-isolation --no-index -w dist .
 python -I tools/accept.py dist/actilca-0.1.0-py3-none-any.whl --commit "$(git rev-parse HEAD)" --report acceptance.json
 ~~~

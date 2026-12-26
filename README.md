@@ -8,6 +8,18 @@ LCA Research Suite · 本地研究数据工具 / Local research data tools
 
 Check and import actilca.exchange/1 data offline. The program requires Python 3.11 or later. It has no model, engine or network dependency. The research case concerns piezophotocatalysis. The seven draft collection tables, interactive simulation and training are outside this build.
 
+## 从源码构建 / Build from a checkout
+
+从 GitHub 下载源码后，在项目根目录先构建 wheel。使用已含 pip 和 setuptools 82.0.1 的 Python 3.11 构建环境。已有本地验收包可跳过此步。
+
+From the repository root, build with Python 3.11, pip and setuptools 82.0.1. Use py -3.11 on Windows. Skip this step if you already have the wheel in dist/.
+
+~~~sh
+python3 -m pip wheel --no-build-isolation --no-deps --no-index -w dist .
+~~~
+
+[验收流程 / Acceptance protocol](docs/acceptance.md) · [跨平台检查 / CI](../../actions/workflows/acceptance.yml)
+
 ## 本地试用
 
 在解压目录使用下列命令。将 python3 换为本地 Python 3.11 或 3.12 解释器。Windows 使用 py -3.11 建环境，将 .venv/bin/python 改成 .venv/Scripts/python.exe。安装目录与源码目录可分开。
