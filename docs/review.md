@@ -52,3 +52,13 @@ if receipt["status"] == "reviewed":
 01–13 为合成示例。14 是基于 PiezoLCA v2.7.0 合成 A13 的中立输入，15–17 为人工故障。程序不访问提供方、原生批次或参考答案。以下仅限核对算术和声明，不提供背景数据库或实验数据许可。
 
 These examples contain synthetic inputs and test-side expectations only. The product never loads an answer key, a provider or a database. No physical performance, full LCIA, scientific approval or process ranking is established.
+
+## 0.2.1 维护说明 / Interpreting older data
+
+- 过程 ID、终点样本 ID 和背景数据库版本中的小写完整值 unknown、missing 均表示身份或版本未知。不按子串或大小写折叠。确有同名代号时，在副本按有来源的映射重编码并重新绑定摘要。保留原件。未知过程保留可核算小计及独立总差，停用完整归因与依赖身份的份额。缺失背景版本阻止主差。
+- 共享同一终点 ID 且无法区分归属时，双方均不报合格水强度。保留原量和独立有据的按批差。声明与实际选用证据有异时查看 issues.csv 和报告页首。混合来源本身不改变数值。
+- 七件文件须为包内常规文件，清单和六件产物均不得使用符号链接。保留独立回执。历史结果需按原始版本回放，重点复核上述条件，禁止直接覆盖。
+
+An exact lowercase unknown or missing in a process ID, terminal sample ID or database version is unresolved. Preserve the original. If the token is a valid local ID, document its mapping in a fresh copy and rebind the digest. Unresolved identities cannot support full attribution. Independently supported totals may remain available. Missing background versions block the primary comparison.
+
+A shared endpoint identifier with no separate assignment blocks both water intensities. Separately metered batch energy can still be checked. Inspect scope_evidence_mismatch before interpreting a mixed source. All seven files including the manifest must be regular files in the package. Keep the independent receipt and replay older results with the original wheel.

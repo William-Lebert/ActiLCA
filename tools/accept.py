@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WIN = os.name == "nt"
 MAC = sys.platform == "darwin"
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 
 def sha(path):
@@ -25,6 +25,37 @@ def sha(path):
 def require(test, details):
     if not test:
         raise AssertionError(details)
+
+
+def check_runtime(run, py, cli):
+    """Check the receiver rather than the Python installation running this tool."""
+    info = json.loads(
+        run(
+            [
+                py,
+                "-I",
+                "-c",
+                (
+                    "import actilca,sys,json; from importlib.metadata import version; "
+                    "print(json.dumps(dict(python=sys.executable, prefix=sys.prefix, package=actilca.__file__, "
+                    "metadata=version('actilca'), api=actilca.__version__)))"
+                ),
+            ]
+        ).stdout
+    )
+    info["cli_path"] = cli
+    for name, command in (("module", [py, "-I", "-m", "actilca"]), ("cli", [cli])):
+        info[name] = run(command + ["--version"]).stdout.strip().decode()
+    prefix = Path(info["prefix"]).resolve()
+    require(
+        Path(info["package"]).resolve().is_relative_to(prefix)
+        and Path(cli).resolve().is_relative_to(prefix)
+        and Path(info["python"]).absolute() == Path(py).absolute()
+        and info["api"] == info["metadata"] == VERSION
+        and info["cli"] == info["module"] == "ActiLCA " + VERSION,
+        f"Receiver mismatch, expected {VERSION}, observed {info}",
+    )
+    return info
 
 
 def verify_wheel(wheel):
@@ -299,19 +330,8 @@ def test(root, wheel, results):
     run(install, protect=False)
     results["pip_check"] = run(pip + ["check"]).stdout.decode().strip()
     results["packages"] = json.loads(run(pip + ["list", "--format=json"]).stdout)
-    origin = (
-        run(
-            [
-                py,
-                "-I",
-                "-c",
-                "import actilca,sys;from pathlib import Path;assert Path(actilca.__file__).is_relative_to(sys.prefix);print(actilca.__file__)",
-            ]
-        )
-        .stdout.decode(errors="replace")
-        .strip()
-    )
-    results["installed"] = origin
+    results["runtime"] = check_runtime(run, py, cli)
+    results["installed"] = results["runtime"]["package"]
     if MAC:
         # Probe the actual sandbox used by the receiver, with no external request.
         probe = """import socket,sys,pathlib
@@ -340,10 +360,6 @@ else:raise RuntimeError('install writable')"""
             "input write",
         ]
     for entry in [[cli], module]:
-        require(
-            run(entry + ["--version"]).stdout.strip().decode() == "ActiLCA " + VERSION,
-            "version",
-        )
         help_text = run(entry + ["--help"]).stdout
         require(
             b"inspect" in help_text

@@ -2,7 +2,7 @@
 
 LCA Research Suite · 本地研究数据工具 / Local research data tools
 
-**0.2.0 · 独立结果核验 / Offline result review**
+**0.2.1 · 独立结果核验 / Offline result review**
 
 检查并导入研究结果，复核过程贡献和两方案的差值，或按合格净水量核算用电。无需模型、网络、其他仓库或第三方运行库。研究主线为 BiOCl 压电光催化降解四环素。运行程序尚不接受七表采集底稿，不含反应器、训练或真实 LCA 引擎。
 
@@ -26,7 +26,7 @@ python3 -m pip wheel --no-build-isolation --no-deps --no-index -w dist .
 
 ~~~sh
 python3 -m venv .venv
-.venv/bin/python -I -m pip --isolated --disable-pip-version-check install --no-index --no-cache-dir dist/actilca-0.2.0-py3-none-any.whl
+.venv/bin/python -I -m pip --isolated --disable-pip-version-check install --no-index --no-cache-dir dist/actilca-0.2.1-py3-none-any.whl
 .venv/bin/python -I -m actilca inspect examples/valid/generic.csv
 .venv/bin/python -I -m actilca import examples/valid/water.json --output-dir run-001
 .venv/bin/python -I -m actilca inspect run-001/records.csv
@@ -76,7 +76,7 @@ Build from a clean source directory with setuptools and wheel installed. Run tes
 
 ~~~sh
 python -m pip wheel --no-build-isolation --no-index -w dist .
-python -m pip install --no-index --force-reinstall dist/actilca-0.2.0-py3-none-any.whl
+python -m pip install --no-index --force-reinstall dist/actilca-0.2.1-py3-none-any.whl
 python -I -m unittest discover -s tests -v
 python -I -B -S research/baseline/recompute.py --out reference-run --compare
 ~~~

@@ -8,3 +8,9 @@
 对影响已交付版本的缺陷，在最早受影响的维护线上保留最小失败样本、修复和对应测试，再将适用修复带到新版本。修改单位、服务、精度或证据含义时先列出影响并复核受影响的输出。补丁需有实际修复，不预占版本。发布前从干净提交构建一次，运行平台矩阵并保存每次运行的提交、安装包摘要与差异。历史研究输出与原安装包单独留存。标签、Release 和归档按维护者授权办理。
 
 The 0.1 line preserves the original exchange and import contract. Reproduce shared defects on the earliest affected line and forward the fix and regression test. Recheck scientific outputs and preserve the original inputs and wheel. A passed test run does not publish a release.
+
+### 0.2.1
+
+保留 0.2.0 的中立输入、命令、七件输出和闭合公式。新增证据与身份检查，见[复核指南](review.md)。修复只影响 review、验包及验收工具。共享的 exchange/1 读写保持不变。0.3.0 暂缓。
+
+The patch retains exchange/1, report formats and arithmetic. See the [review guide](review.md) for the stricter checks on identity, evidence and package contents.

@@ -44,19 +44,23 @@ def verify_package(folder, *, manifest_sha256):
     """Check against an independently retained operation receipt."""
     root = Path(folder)
     try:
+        expected = FILES | {"manifest.json"}
+        if {p.name for p in root.iterdir()} != expected:
+            return False
+        if any(
+            (root / name).is_symlink() or not (root / name).is_file()
+            for name in expected
+        ):
+            return False
         raw = (root / "manifest.json").read_bytes()
         if digest(raw) != manifest_sha256:
             return False
         manifest = json.loads(raw)
         if manifest["schema_version"] != "actilca.review-manifest/1":
             return False
-        if {p.name for p in root.iterdir()} != FILES | {"manifest.json"}:
-            return False
         if set(manifest["artifacts"]) != FILES:
             return False
         for f in FILES:
-            if (root / f).is_symlink():
-                return False
             data = (root / f).read_bytes()
             if manifest["artifacts"][f] != {"bytes": len(data), "sha256": digest(data)}:
                 return False

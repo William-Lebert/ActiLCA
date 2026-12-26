@@ -96,6 +96,10 @@ def ref(r):
     }
 
 
+# Only these identifiers reserve the additional literal "missing".
+UNRESOLVED_IDS = ("unknown", "missing")
+
+
 def fields(a, b, names, source=False):
     checks = []
     for k in names:
@@ -106,6 +110,7 @@ def fields(a, b, names, source=False):
         status = (
             "unknown"
             if any(z in (None, "unknown") for z in (x, y))
+            or (k == "database_version" and "missing" in (x, y))
             else "match"
             if equal
             else "conflict"
@@ -172,6 +177,8 @@ def side(c, rows):
         gaps.append("missing_process")
     if extra:
         gaps.append("undeclared_process")
+    if any(pid in UNRESOLVED_IDS for pid in [*ids, *declared]):
+        gaps.append("unknown_process_id")
     if duplicates:
         gaps.append("duplicate_process")
     if ambiguous:
@@ -295,7 +302,9 @@ def impact(cases, groups):
     for pid in sorted(maps[0].keys() | maps[1].keys()):
         x, y = [m.get(pid) for m in maps]
         problem = None
-        if x is None or y is None:
+        if pid in UNRESOLVED_IDS:
+            problem = "unknown_process_id"
+        elif x is None or y is None:
             problem = "unmatched_process"
         elif any(pid in s["duplicates"] for s in sides):
             problem = "duplicate_process"
@@ -389,7 +398,7 @@ def impact(cases, groups):
     }
 
 
-def water_side(c, rows):
+def water_side(c, rows, shared_sample):
     by_id = {r["record_id"]: r for r in rows}
     energy, water = [by_id[c[k]] for k in ("energy_id", "water_id")]
     e, v = amount(energy), amount(water)
@@ -398,7 +407,6 @@ def water_side(c, rows):
     for k in (
         *WATER_CONTEXT,
         "source_ref",
-        "sample_id",
         "sample_min",
         "net_m3",
         "evidence",
@@ -417,6 +425,10 @@ def water_side(c, rows):
             unknown.append("missing:" + k)
         elif c[k] != want:
             failed.append("invalid:" + k)
+    if c["sample_id"] is None or c["sample_id"] in UNRESOLVED_IDS:
+        unknown.append("missing:sample_id")
+    elif shared_sample:
+        unknown.append("ambiguous_sample_identity")
     if c["sample_state"] != "exact":
         unknown.append("sample:" + str(c["sample_state"]))
     elif c["threshold_mg_L"] is not None and Q(c["sample_mg_L"]) > Q(
@@ -471,14 +483,25 @@ def water_side(c, rows):
 
 
 def qualified_water(cases, groups):
-    sides = [water_side(c, rs) for c, rs in zip(cases, groups)]
+    sample = cases[0]["sample_id"]
+    shared_sample = (
+        sample is not None
+        and sample not in UNRESOLVED_IDS
+        and sample == cases[1]["sample_id"]
+    )
+    sides = [water_side(c, rs, shared_sample) for c, rs in zip(cases, groups)]
     energies = [s["energy"] for s in sides]
     checks = fields(*cases, WATER_CONTEXT) + fields(*energies, BASE_FIELDS, True)
     failed, unknown = (
-        [s["case_id"] + ":" + g for s in sides for g in s[k]]
+        [
+            s["case_id"] + ":" + g
+            for s in sides
+            for g in s[k]
+            if g != "ambiguous_sample_identity"
+        ]
         for k in ("conflicts", "unknown")
     )
-    if cases[0]["sample_id"] and cases[0]["sample_id"] == cases[1]["sample_id"]:
+    if shared_sample:
         unknown.append("ambiguous_sample_identity")
     comparison, reasons = decide(checks, failed, unknown)
     ia, ib = [s["intensity"] for s in sides]
@@ -610,6 +633,16 @@ def analyze(spec, records, trace):
         {r["evidence"] for r in rows if tuple(r["key"]) in included}
         | {c["evidence"] for c in cases if c.get("evidence")}
     )
+    if any(e != spec["scope"] for e in result["evidence_classes"]):
+        issues.append(
+            {
+                "code": "scope_evidence_mismatch",
+                "location": "/scope",
+                "affects": "evidence interpretation",
+                "declared": spec["scope"],
+                "observed": result["evidence_classes"],
+            }
+        )
     result["issues"] = issues
     result["unselected"] = [ref(r) for r in rows if tuple(r["key"]) not in included]
     return result

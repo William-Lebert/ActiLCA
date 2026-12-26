@@ -220,6 +220,11 @@ def html(result):
             else "完整归因未获支持"
         )
         note = f"相对变化 / Relative change　{show(d['relative_change'])}<br>{explanation} / Attribution　{esc(d['attribution'])}"
+    if any(i["code"] == "scope_evidence_mismatch" for i in d["issues"]):
+        note += (
+            "<br><strong>声明与输入证据不一致，请逐项核对，不能据此认定为实测。"
+            " / Scope differs from input evidence. Check each source before treating a value as measured.</strong>"
+        )
     parts = [
         f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none'">

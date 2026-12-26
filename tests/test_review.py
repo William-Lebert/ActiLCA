@@ -502,3 +502,147 @@ class ReviewTests(unittest.TestCase):
         self.load()
         self.b.update(source_ref="unknown")
         self.assertEqual(self.run_case()["comparison"], "insufficient_evidence")
+
+    def test_M05_reserved_process_identity(self):
+        for token in ("unknown", "missing", "missing-1", "UNKNOWN"):
+            self.load()
+            for c in (self.a, self.b):
+                c["processes"][0]["id"] = token
+            for r in self.rows:
+                if r["process_id"] == "process-1":
+                    r["process_id"] = token
+            x = self.run_case()
+            self.assertEqual(x["total_difference"]["value"], "-0.5")
+            self.assertEqual(x["sides"][0]["subtotal"]["value"], "10")
+            if token in ("unknown", "missing"):
+                self.assertIn("unknown_process_id", x["sides"][0]["gaps"])
+                self.assertFalse(x["attribution_check"]["complete"])
+                self.assertTrue(
+                    all(p["difference"]["value"] is None for p in x["pairs"])
+                )
+                self.assertIn("unknown_process_id", [p["match"] for p in x["pairs"]])
+                self.assertTrue(
+                    all(r["rank"] is None for r in x["sides"][1]["details"])
+                )
+            else:
+                self.assertEqual(x["attribution"], "complete")
+
+    def test_M06_missing_sample(self):
+        for token in (None, "unknown", "missing", "missing-1", "Missing"):
+            self.load(14)
+            self.b["sample_id"] = token
+            x = self.run_case()
+            self.assertEqual(x["batch_energy_difference"]["value"], "-0.2")
+            self.assertEqual(x["sides"][0]["intensity"]["value"], "1.2")
+            if token in (None, "unknown", "missing"):
+                self.assertEqual(x["comparison"], "insufficient_evidence")
+                self.assertIsNone(x["sides"][1]["intensity"]["value"])
+                self.assertIsNone(x["total_difference"]["value"])
+            else:
+                self.assertEqual(x["total_difference"]["value"], "0.05")
+
+    def test_M07_shared_sample(self):
+        self.load(14)
+        self.b["sample_id"] = self.a["sample_id"]
+        x = self.run_case()
+        self.assertEqual(x["comparison"], "insufficient_evidence")
+        self.assertEqual(x["batch_energy_difference"]["value"], "-0.2")
+        for side in x["sides"]:
+            self.assertIsNone(side["intensity"]["value"])
+            self.assertIn(
+                "ambiguous_sample_identity", side["intensity"]["reason_codes"]
+            )
+        self.assertIn("ambiguous_sample_identity", x["reasons"])
+        self.b["sample_min"] = "131"
+        self.assertEqual(self.run_case()["comparison"], "not_comparable")
+
+    def test_M08_context(self):
+        for token in ("unknown", "missing", None):
+            self.load()
+            self.a["database_version"] = self.b["database_version"] = token
+            x = self.run_case()
+            self.assertEqual(x["comparison"], "insufficient_evidence")
+            self.assertIsNone(x["total_difference"]["value"])
+            self.b["quality"] = "other"
+            x = self.run_case()
+            self.assertEqual(x["comparison"], "not_comparable")
+            self.assertIn("unknown:database_version", x["reasons"])
+        self.load()
+        self.a["database_version"] = "missing"
+        self.assertEqual(self.run_case()["comparison"], "insufficient_evidence")
+
+    def test_M08_evidence(self):
+        for n in (1, 14):
+            self.load(n)
+            self.decl["scope"] = "measured"
+            self.rows[0]["evidence"] = "measured"
+            x = self.run_case()
+            self.assertEqual(x["evidence_classes"], ["measured", "scenario"])
+            self.assertIn("scope_evidence_mismatch", [i["code"] for i in x["issues"]])
+            self.assertIn(
+                "scope_evidence_mismatch",
+                (self.dest / "issues.csv").read_text(encoding="utf-8"),
+            )
+            page = (self.dest / "report.html").read_text(encoding="utf-8")
+            self.assertIn("声明与输入证据不一致", page)
+            self.assertIn("Scope differs from input evidence", page)
+            self.assertEqual(x["comparison"], "comparable")
+
+    def test_M09_M10_water_boundaries(self):
+        self.load(14)
+        self.b.update(sample_min="130", sample_mg_L="3")
+        for value, want in (
+            ("0.95999", "-0.0000125"),
+            ("0.96", "0"),
+            ("0.96001", "0.0000125"),
+        ):
+            self.rows[-2].update(value=value, unit="kWh")
+            x = self.run_case()
+            self.assertEqual(x["total_difference"]["value"], want)
+            self.assertEqual(x["total_difference"]["display"], want)
+        for change in (
+            {"sample_min": "130.001"},
+            {"sample_mg_L": "3.0001"},
+            {"qc": "invalid"},
+            {"separation": "incomplete"},
+            {"metering": "incomplete"},
+            {"net_m3": "1"},
+        ):
+            self.load(14)
+            self.b.update(change)
+            self.assertIsNone(self.run_case()["total_difference"]["value"])
+
+    def test_M16_self_contained_files(self):
+        self.run_case()
+
+        def verified():
+            return actilca.verify_package(self.dest, manifest_sha256=self.sha)
+
+        extra = self.dest / "extra"
+        extra.write_bytes(b"")
+        self.assertFalse(verified())
+        extra.unlink()
+        for f in sorted(self.dest.iterdir()):
+            old = f.read_bytes()
+            f.unlink()
+            self.assertFalse(verified())
+            f.write_bytes(old + b" ")
+            self.assertFalse(verified())
+            f.write_bytes(old)
+            self.assertTrue(verified())
+
+    def test_M16_links(self):
+        self.run_case()
+        for f in sorted(self.dest.iterdir()):
+            external = f.rename(self.root / f.name)
+            try:
+                f.symlink_to(external)
+            except OSError as err:
+                if sys.platform == "win32" and getattr(err, "winerror", None) == 1314:
+                    self.skipTest("Windows symlink privilege unavailable")
+                raise
+            self.assertFalse(
+                actilca.verify_package(self.dest, manifest_sha256=self.sha), f.name
+            )
+            f.unlink()
+            external.rename(f)
