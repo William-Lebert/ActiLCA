@@ -30,3 +30,9 @@ Use independently constructed synthetic inputs for new public examples. Keep exp
 当声明的净交付量为零，而原表水量缺失、低于检测限或定量限，或为正数时，新增 `zero_declared_volume` 诊断。原表若没有精确水量，保留缺证原因，比较从证据不足改为不可比。声明不能替代计量。已记录的零值仍使用 `zero_volume`。批电差、强度公式和文件格式不变。
 
 A zero net volume in the declaration now triggers `zero_declared_volume` when the source volume is missing, censored or positive. Without an exact source volume the comparison changes from insufficient evidence to not comparable, retaining the original evidence gap. A recorded zero still uses `zero_volume`. Batch electricity, intensity formulas and file formats are unchanged.
+
+### 0.2.4
+
+同一案例中，多条贡献记录共用一个过程编号时，过程差保留全部原始出处，不再选取其中一条作为唯一操作数。若清单中同一编号被重复声明，明细不再沿用最后一条声明的名称和阶段。两种歧义仍阻断过程差，符合条件的独立总量差可以单独复核。不同案例可以使用相同的过程编号。
+
+When several contributions share a process ID within one case, the comparison retains every source reference and leaves the ambiguous operand key empty. Duplicate declarations no longer assign a name or stage by input order. Both cases still block process attribution. Independently supported totals remain eligible for review. Matching IDs across distinct cases are valid.

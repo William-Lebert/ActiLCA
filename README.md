@@ -4,7 +4,7 @@
 
 ActiLCA is an offline tool for reviewing life cycle assessment (LCA) results in piezophotocatalytic water treatment. It checks process contributions, compares scenarios and calculates electricity use per cubic metre of treated water meeting a specified quality target.
 
-**v0.2.3** · [版本说明 / Version notes](docs/maintenance.md) · [跨平台测试 / CI](https://github.com/William-Lebert/ActiLCA/actions/workflows/acceptance.yml)
+**v0.2.4** · [版本说明 / Version notes](docs/maintenance.md) · [跨平台测试 / CI](https://github.com/William-Lebert/ActiLCA/actions/workflows/acceptance.yml)
 
 ## 快速开始 / Quick start
 

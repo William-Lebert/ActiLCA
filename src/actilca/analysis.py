@@ -152,7 +152,11 @@ def side(c, rows):
     t = amount(total)
     details = [r for r in rows if r["parent_id"] == c["total_id"]]
     ids = [r["process_id"] for r in details]
-    declared = {p["id"]: p for p in c["processes"]}
+    declared = {}
+    for proc in c["processes"]:
+        pid = proc["id"]
+        # No single stage or name can be assigned to a repeated declaration.
+        declared[pid] = None if pid in declared else proc
     missing = sorted(declared.keys() - set(ids))
     extra = sorted(set(ids) - declared.keys())
     duplicates = sorted(
@@ -296,15 +300,21 @@ def impact(cases, groups):
         refs,
         reasons or (["nonpositive_reference"] if a <= 0 else []),
     )
-    maps = [{r["process_id"]: r for r in s["details"]} for s in sides]
+    maps = []
+    for s in sides:
+        grouped = {}
+        for row in s["details"]:
+            grouped.setdefault(row["process_id"], []).append(row)
+        maps.append(grouped)
     pairs = []
     blockers = reasons + [g for s in sides for g in s["gaps"]]
     for pid in sorted(maps[0].keys() | maps[1].keys()):
-        x, y = [m.get(pid) for m in maps]
+        left, right = (m.get(pid, []) for m in maps)
+        x, y = (rows[0] if len(rows) == 1 else None for rows in (left, right))
         problem = None
         if pid in UNRESOLVED_IDS:
             problem = "unknown_process_id"
-        elif x is None or y is None:
+        elif not left or not right:
             problem = "unmatched_process"
         elif any(pid in s["duplicates"] for s in sides):
             problem = "duplicate_process"
@@ -316,7 +326,7 @@ def impact(cases, groups):
             problem = "stage_mismatch"
         if problem:
             blockers.append(problem)
-        pair = [z for z in (x, y) if z]
+        pair = left + right
         pairs.append(
             {
                 "process_id": pid,
@@ -328,7 +338,10 @@ def impact(cases, groups):
     h = threshold = ds = None
     process_deltas = {}
     if not blockers:
-        process_deltas = {p: amount(maps[1][p]) - amount(maps[0][p]) for p in maps[0]}
+        # A complete match has exactly one contribution on either side.
+        for p, (x,) in maps[0].items():
+            (y,) = maps[1][p]
+            process_deltas[p] = amount(y) - amount(x)
         ds = sum(process_deltas.values(), Q(0))
         matched, h, threshold = close(ds, delta)
         if h != Q(sides[1]["residual"]["value"]) - Q(sides[0]["residual"]["value"]):
