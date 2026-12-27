@@ -1,0 +1,307 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="ActiLCA 面向实验与仿真的生命周期评价研究，规划覆盖环境工程、材料科学、化学过程和有限元结果分析。">
+<title>ActiLCA · 面向实验与仿真的生命周期评价</title><link rel="icon" type="image/png" href="ActiLCA-32.png"><style>*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:14px;color-scheme:light}body{--navy:#102d48;--teal:#006f68;--aqua:#00b69f;--line:#c0cfd4;background:#f6f8f8;color:var(--navy);margin:0;font:16px/1.8 "Helvetica Neue","PingFang SC","Microsoft Yahei",Arial,sans-serif;-webkit-font-smoothing:antialiased}svg{width:1.2em;height:1.2em;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}a{text-decoration:none;color:inherit}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}a:hover,button:hover{color:var(--teal)}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--teal);outline-offset:5px}.skip{position:fixed;top:-100px;left:20px;background:white;z-index:5}.skip:focus{top:12px}.wrap{width:min(1232px,88%);margin:auto}.row,.brand,nav,.btn,.actions,.systems,.textlink,.tabs,.eyebrow,.time,.strip{display:flex;align-items:center}.row,.strip,.time{justify-content:space-between}header{position:relative;border-bottom:1px solid #173b4b20;z-index:3}header .row{height:79px}.brand{gap:11px;font:600 24px/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-1.1px}.brand img{width:44px;height:44px}nav{gap:clamp(18px,3.2vw,54px);font-size:14px;color:#213d52}nav a:hover{text-decoration:underline;text-underline-offset:10px}.btn{gap:10px;padding:0 23px;height:50px;border-radius:4px;font-size:15px;font-weight:550;justify-content:center;transition:background .2s,transform .2s}.btn:hover{transform:translateY(-2px)}.navlink{height:37px;padding:0 16px;border:1px solid #8ea3ac;font-size:14px}.navlink:hover{border-color:var(--teal)}.menu{display:none}
+h1,h2,h3,p{margin:0}.hero{overflow:hidden}.stage{position:relative;isolation:isolate;padding:clamp(80px,7.45vw,132px) 0 clamp(68px,6.8vw,115px)}.instrument{position:absolute;inset:0 -7% 0 43%;z-index:-1;display:grid;place-items:center}.instrument img{width:123%;height:83%;position:absolute;object-fit:contain}.label{position:absolute;font:500 13px/1.65 monospace;bottom:9%;right:10%}.label span{color:#536778;font-size:11px}.pitch{width:53%}.eyebrow,small,.mono,.systems,.label{font-family:"SFMono-Regular",Consolas,monospace}.eyebrow,small,.mono{color:var(--teal);font-size:13px;letter-spacing:.08em}.eyebrow{gap:13px}.eyebrow b{width:28px;height:1px;background:#76a9a7}.eyebrow i{width:7px;height:7px;background:var(--aqua);border-radius:50%;box-shadow:0 0 0 4px #00b69f19,0 0 13px #00b69f50}
+h1{font:570 clamp(81px,9.8vw,152px)/1 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.066em;margin:20px 0 12px -.043em}
+h2{font-size:clamp(30px,3.6vw,51px);line-height:1.32;letter-spacing:-.04em;margin:18px 0 21px;font-weight:600}.pitch h2{font-size:clamp(25px,2.35vw,36px);font-weight:480;letter-spacing:.035em;margin:0 0 22px}p{color:#41586c;max-width:48em}.pitch p{font-size:clamp(15px,1.32vw,18px);line-height:1.9}.actions{gap:15px;margin:34px 0 20px}.primary{background:var(--navy);color:white}.primary:hover{background:#007c74;color:white}.ghost{border:1px solid #96acb5}.systems{font:13px/1.7 "Helvetica Neue","PingFang SC",sans-serif;gap:7px;color:#495e6d}
+.strip{border-block:1px solid var(--line);padding:31px 0;gap:3%}.dial{width:40%}.tick{height:19px;background:repeating-linear-gradient(to right,#608292 0 1px,transparent 1px 10%) top/100% 100% no-repeat,repeating-linear-gradient(to right,#8ea5b5 0 1px,transparent 1px 2%) top/100% 55% no-repeat;border-right:1px solid #608292}.time button{font:20px/1.2 "SFMono-Regular",monospace;position:relative;margin-top:10px;padding:0;color:#486176}.time span{font-size:12px}.time button[aria-pressed=true]{color:var(--teal)}.time button[aria-pressed=true]:before{content:"";position:absolute;top:-29px;left:50%;width:3px;height:19px;background:var(--aqua);box-shadow:0 0 7px #00b69f80}.time button:first-child:before{left:0}.time button:last-child:before{left:auto;right:0}.hint{width:36%;font-size:15px;color:#183749}.mono{font-size:12px;margin-bottom:4px}.textlink{gap:10px;color:var(--teal);width:fit-content;font-size:15px}.textlink:hover{text-decoration:underline;text-underline-offset:6px}
+.duo{display:grid;grid-template-columns:41fr 53fr;gap:6%;align-items:center}main section:not(.hero){padding:clamp(62px,7vw,105px) 0}.features>div{display:grid;align-items:baseline;grid-template-columns:8% 22% 70%;padding:20px 0;border-bottom:1px solid var(--line)}.features p{font-size:15px}.features svg{align-self:start;margin-top:4px;color:var(--teal);width:23px;height:23px}h3{font-size:19px;font-weight:550}#examples,#guide{background:#e7eef2}.lead p+p{margin-top:18px}.lead .textlink{margin-top:24px}.textlink span{color:#526677;font-size:12px}.examples{border-block:1px solid #a4b9c4;padding:20px 0 8px}.tabs{gap:28px;border-bottom:1px solid var(--line)}.tabs button{padding:4px 0 11px;color:#526677;border-bottom:2px solid transparent;font-size:16px}.tabs button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}.unit{font-size:14px;color:#526777;margin-top:24px}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid var(--line);padding:10px 1px}th{font-weight:500;color:#465b6d}td:first-child,th:first-child{text-align:left}tr:last-child td{color:var(--teal)}.examples p{font-size:15px;min-height:3.6em;margin-top:16px}#sim{border-bottom:1px solid var(--line)}#sim h2{font-size:clamp(26px,2.65vw,42px)}.simsteps>div{display:grid;align-items:center;grid-template-columns:10% 20% 70%;border-bottom:1px solid var(--line);padding:24px 0;color:#455b6c}.simsteps span{font-size:20px;color:var(--navy);font-weight:500}.simsteps b{font:14px monospace;color:var(--teal)}.platforms{margin:40px 0 20px;border-top:1px solid #aebec5}.platforms article{border-bottom:1px solid var(--line);padding:28px 0;display:grid;grid-template-columns:6% 22% 38% 19% 15%;align-items:center}.platforms h3{font-size:26px}.platforms svg{width:32px;height:32px}.platforms a{font-size:15px;color:var(--teal);display:inline-flex;align-items:center;gap:8px;justify-self:end}.platforms a svg{width:18px;height:18px}.platforms b{grid-column:4;grid-row:1;color:#526677;font-weight:400;font-size:14px}aside,footer{color:#50687b;font-size:14px}details{border-top:1px solid #b8c7d1}summary{cursor:pointer;font-size:17px;padding:18px 0}summary::marker{color:var(--teal)}details p{font-size:15px;padding:0 0 22px}footer .row{min-height:105px}footer .brand{font-size:21px;color:var(--navy)}footer img{max-width:33px;object-fit:contain}
+@media(max-width:1100px){.wrap{width:90%}.btn{padding:0 16px}.instrument img{width:132%}.label{right:11%;bottom:4%;font-size:12px;text-shadow:none}.label i,.label:before{display:none}.pitch h2{font-size:25px}.systems{font-size:12px}.dial{width:35%}.hint{width:41%;font-size:14px}.features>div{grid-template-columns:10% 90%}.features p{grid-column:2;font-size:14px;margin-top:5px}.tabs{gap:15px}.platforms h3{font-size:22px}.simsteps>div{font-size:14px}}
+@media(max-width:800px){header .row{height:64px}.brand{font-size:22px;gap:8px}.brand img{height:32px;width:32px}.navlink{margin-left:auto;height:36px;padding:0 13px}.menu{display:grid;place-items:center;padding:9px 0 9px 14px}nav{background:#eff5f7;position:absolute;top:64px;left:0;width:100%;display:none;padding:20px 5%}nav.open{display:grid;grid-template-columns:1fr 1fr;gap:15px}.wrap{width:89%}.duo{grid-template-columns:1fr;gap:24px}.pitch{width:100%}.pitch p{font-size:15px}.stage{padding:50px 0 0}.instrument{position:relative;inset:auto;order:2;aspect-ratio:1.22;max-height:460px;width:100%;margin:8px 0 2px}.instrument img{object-fit:contain;width:130%}.stage{display:flex;flex-direction:column;align-items:center}.label{right:0;bottom:6%;font-size:11px}.label span{font-size:10px}.eyebrow{font-size:12px}.pitch h2{font-size:clamp(20px,5.5vw,30px);margin:0 0 14px}h1{font-size:clamp(70px,20vw,109px);margin:16px 0 8px}.strip{display:grid;grid-template-columns:1fr auto;gap:19px 10px;padding:24px 0}.dial{grid-column:1/-1;width:100%}.hint{width:auto}.hint,.textlink{font-size:14px}.time button{font-size:17px}.mono{font-size:11px}.actions{margin:20px 0 14px;gap:12px}.systems{gap:5px}.lead br{display:none}main section:not(.hero){padding:50px 0}.features>div{grid-template-columns:9% 91%}.features>div:first-child{padding-top:0}.platforms article{grid-template-columns:10% 46% 19% 25%;padding:19px 0}.platforms h3{font-size:20px}.platforms p{grid-row:2;grid-column:2/-1;font-size:13px}.platforms b{grid-column:3;font-size:13px}.platforms a{font-size:14px;gap:4px}.platforms svg{width:24px;height:24px}footer .row{gap:12px;font-size:12px;flex-wrap:wrap;min-height:60px}footer span{order:3;flex-basis:100%}footer{padding:24px 0}}
+@media(max-width:540px){.strip{display:flex;align-items:start;flex-direction:column;gap:14px}.hint{min-height:58px}.eyebrow{gap:8px}.label{bottom:2%}.pitch p{font-size:14px}.systems{gap:5px;flex-wrap:wrap;font-size:11px}.btn{font-size:14px;gap:7px;height:45px}.navlink{font-size:13px;height:35px}.pitch p br{display:none}.tabs{justify-content:space-between;gap:6px}.tabs button,table,.examples p{font-size:14px}.unit{font-size:12px}.simsteps>div{font-size:13px}.simsteps span{font-size:16px}summary{font-size:15px}.platforms article{grid-template-columns:10% 41% 21% 28%}.platforms a{font-size:13px}.features>div{grid-template-columns:12% 88%}.features svg{width:20px;height:20px}}
+@media(max-width:365px){.btn{padding:0 10px;font-size:13px}.actions{gap:8px}.platforms h3{font-size:18px}.systems{gap:3px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+.controls{display:flex;align-items:center;gap:17px}#locale{color:#213d52;font-size:14px;min-width:34px;line-height:33px;padding:0}#locale:hover{color:var(--teal)}html[lang=en] h2{letter-spacing:-.025em;line-height:1.13}html[lang=en] .pitch h2{font-size:clamp(21px,2.28vw,36px);line-height:1.3}html[lang=en] .features>div{grid-template-columns:8% 28% 64%}html[lang=en] .features h3{font-size:17px}html[lang=en] .simsteps>div{grid-template-columns:9% 27% 64%}html[lang=en] .simsteps span{font-size:17px}html[lang=en] .systems{flex-wrap:wrap}html[lang=en] .label{right:10%}html[lang=en] .pitch p{max-width:94%}
+@media(max-width:1100px){html[lang=en] .features>div{grid-template-columns:10% 90%}html[lang=en] .hint{min-height:74px;width:40%}html[lang=en] .strip .textlink{max-width:140px}html[lang=en] nav{gap:14px;font-size:13px}html[lang=en] .systems{font-size:11px;gap:4px}html[lang=en] .btn{font-size:14px;padding:0 14px}html[lang=en] .instrument img{object-fit:contain}html[lang=en] .simsteps span{font-size:14px}}
+@media(max-width:800px){.controls{gap:10px}.menu{padding-left:3px}html[lang=en] .hint{width:auto}html[lang=en] nav{font-size:15px}html[lang=en] .systems{font-size:12px}html[lang=en] .label{right:0}html[lang=en] .pitch p{max-width:100%}html[lang=en] .pitch p br{display:none}}
+@media(max-width:550px){.controls{gap:8px}.btn,.navlink,html[lang=en] .navlink{padding:0 10px;font-size:13px}html[lang=en] .btn{padding:0 11px;font-size:13px}html[lang=en] .systems{font-size:11px}html[lang=en] .systems span{width:100%}html[lang=en] .tabs button{font-size:13px}html[lang=en] .simsteps>div{grid-template-columns:8% 30% 62%}html[lang=en] .platforms article{grid-template-columns:10% 35% 32% 23%}html[lang=en] .platforms b,html[lang=en] .platforms a{font-size:12px}html[lang=en] .textlink{flex-wrap:wrap}html[lang=en] .strip .textlink{max-width:100%}}
+@media(max-width:380px){.navlink svg{display:none}.brand{font-size:19px}.brand img{width:29px;height:29px}.controls{gap:4px}html[lang=en] .btn{gap:4px;padding:0 8px}html[lang=en] .tabs button{font-size:12px}html[lang=en] .simsteps span{font-size:12px}html[lang=en] .simsteps>div{font-size:12px}html[lang=en] .platforms b{font-size:11px}}
+header{background:#f2f6f8}.brand{gap:8px;font-weight:650}.navlink{font-weight:600;background:#eef8f7;border-color:#6da6a9;color:#095c60}.navlink:hover{background:#daefed}
+.hero{position:relative;isolation:isolate;background:radial-gradient(ellipse 51% 80% at 74% 47%,#d9e4ec 22%,#dde7ef 54%,transparent 88%),linear-gradient(108deg,#f4f7f7 7%,#e8f0f2 48%,#dddfea 98%);border-bottom:1px solid #c9d6dc}
+.hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(#6785a018 1px,transparent 1px),linear-gradient(90deg,#6785a018 1px,transparent 1px);background-size:50px 50px;mask-image:linear-gradient(118deg,transparent 24%,#000 61%,#0004);pointer-events:none;z-index:-1}
+.stage{padding:clamp(76px,6.6vw,110px) 0 clamp(68px,6.2vw,96px)}
+.instrument img{mask-image:linear-gradient(to bottom,#0000,#000 2.25%,#000 94%,transparent 100%),linear-gradient(to right,transparent 7%,#000 30%,#000 70%,transparent 93%);mask-composite:intersect;mix-blend-mode:multiply}
+.scope{position:absolute;aspect-ratio:6/5;width:min(99%,720px);top:50%;left:50%;transform:translate(-50%,-50%);color:#457c8f;opacity:.67}.scope svg{overflow:visible;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;width:100%;height:100%}
+.label{font-weight:500;right:10%;color:#1f4558;line-height:1.8;bottom:9%}.label:before{content:"";background:#4f8491;display:block;width:74px;height:1px;position:absolute;right:108%;top:10px;transform:rotate(24deg);transform-origin:right}.label i{width:7px;height:7px;background:#00afa0;outline:1px solid #fff;border-radius:50%;position:absolute;top:-23px;right:calc(108% + 64px);box-shadow:0 0 0 4px #00bfa72b}.label span{letter-spacing:.04em}
+.signal{color:transparent;background:linear-gradient(to bottom,transparent 0%,transparent 34%,var(--navy) 34%);background-clip:text;-webkit-background-clip:text}
+.eyebrow,small,.mono{font-weight:600}.pitch h2{font-weight:540;letter-spacing:.02em}.btn{border-radius:5px}.primary{box-shadow:0 7px 18px -8px #0b314a6e}.primary svg{color:#61f1d3}.ghost{background:#f9ffff64}.ghost:hover{background:#fff;border-color:var(--teal)}
+.strip{padding:23px 0 26px;position:relative;border-block:0}.strip:before{content:"";position:absolute;inset:0 -90vw;background:#f8fcfc70;border-top:1px solid #7394a949;z-index:-1;backdrop-filter:blur(8px)}
+.time button[aria-pressed=true]{font-weight:bold}.time button:hover{color:#00665c}.hint{border-left:1px solid #b4c9d0;padding-left:3%}.textlink{font-weight:550}
+#intro{background:#f5f7f8}#examples{background:linear-gradient(116deg,#e8eeef,#e0e8ed 50%,#e2e6f0)}.examples{background:#ffffff70;border:1px solid #fff;border-top:2px solid #859eaf;box-shadow:0 10px 30px #3649650a;padding:25px 30px 23px}.tabs button[aria-pressed=true]{border-color:#00a894;font-weight:600}tr:last-child td{font-weight:600}#sim{background:linear-gradient(117deg,#ebf1f4,#e1edec)}.simsteps{position:relative}.simsteps>div{border-color:#b7cacc}.simsteps b{color:#006961}.features svg,.platforms article>svg{color:#027b72}.platforms b{color:#506277}
+#guide{background:#e7eef1}footer{background:#edf3f4}.faq details[open] summary{color:#006961;font-weight:550}
+@media(min-width:1101px){html[lang=en] .label{right:8%;bottom:6%;font-size:12px}.scope{width:91%}}
+@media(max-width:1100px){.scope{width:100%}.instrument img{width:125%;height:78%}.label,html[lang=en] .label{right:11%;bottom:4%}.examples{padding:20px}}
+@media(max-width:800px){.hero{background:radial-gradient(ellipse 90% 56% at 50% 68%,#d9e4ec 30%,transparent 85%),linear-gradient(155deg,#f4f7f7 9%,#e6eef1 69%,#e3e5ee)}.stage{padding:40px 0 0}.instrument{margin:8px 0 2px;aspect-ratio:1.3;max-width:570px}.instrument img{height:89%;width:116%}.scope{width:100%}.label,html[lang=en] .label{right:0;bottom:4%;text-align:right;line-height:1.5}.hint{padding-left:0;border-left:0}.pitch h2{font-weight:550}.strip{padding:22px 0}.brand img{width:37px;height:37px}}
+@media(max-width:540px){.label,html[lang=en] .label{bottom:5%;right:-2%;font-size:10px;max-width:21%;text-align:left;line-height:1.4;font-family:inherit}.label span{font-size:10px;letter-spacing:0}.label br{display:none}.label span{display:block}.instrument{margin:10px 0}.examples{padding:18px 13px;margin-inline:-5px}.stage{padding-top:35px}.strip{gap:12px}.hint{min-height:0}.strip>.textlink{font-size:13px}.time button{font-size:16px}.systems{font-size:11px}.pitch p{max-width:30em}.pitch h2{letter-spacing:0}.scope{width:105%}}
+@media(max-width:380px){.brand img{width:31px;height:31px}.brand{gap:5px}}
+@media(forced-colors:active){.signal{color:CanvasText}}
+
+h1{letter-spacing:-.057em}.signal{position:relative}.signal:after{content:"";position:absolute;left:50%;margin-left:-.042em;top:19.8%;height:.144em;width:.144em;border-radius:50%;background:#00b39e}
+.pointer{transform-origin:300px 250px;transform:rotate(-42deg);transition:transform .45s ease}
+.hero:has(.time button:nth-child(2)[aria-pressed=true]) .pointer{transform:rotate(-8deg)}
+.hero:has(.time button:nth-child(3)[aria-pressed=true]) .pointer{transform:rotate(39deg)}
+@media(prefers-reduced-motion:reduce){.pointer{transition:none}}
+@media(forced-colors:active){.signal:after{display:none}}
+@media(min-width:801px) and (max-width:1100px){.label i,.label:before{display:none}.instrument img{height:75%}.scope{width:94%}.label,html[lang=en] .label{right:11%;bottom:2.5%;font-size:11px;text-align:right}.pitch{width:51%}}
+@media(max-width:800px){.instrument{margin:18px 0 34px}.label,html[lang=en] .label{bottom:-23px;width:100%;right:0;text-align:center;font:500 12px/1.5 "Helvetica Neue","PingFang SC",Arial,sans-serif;max-width:none}.label:before,.label i,.label br{display:none}.label span{display:inline;border-left:1px solid #96aebc;margin-left:12px;padding-left:12px;font-size:11px;letter-spacing:0}.pitch h2,.pitch p{text-wrap:balance}.scope{width:98%}html[lang=en] .pitch h2{max-width:20em}html[lang=en] .pitch p{max-width:32em}.systems{font-size:12px!important}.navlink{font-size:14px}}
+@media(max-width:550px){html[lang=en] .systems span,.systems span{width:auto;margin-left:2px}.systems{font-size:11px!important}.instrument{margin-top:13px}.scope{width:102%}.label,html[lang=en] .label{font-size:11px}.label span{margin-left:9px;padding-left:9px}}
+@media(max-width:385px){html[lang=en] .systems span{width:100%}.label,html[lang=en] .label,.label span{font-size:10px}}
+
+.instrument img{height:auto;width:auto;max-height:83%;max-width:123%}
+@media(min-width:801px) and (max-width:1100px){.instrument img{max-height:75%;max-width:123%}}
+@media(max-width:800px){.instrument img{max-height:89%;max-width:116%}}
+@media(max-width:540px){html[lang=zh-CN] .pitch p br{display:block}html[lang=zh-CN] .pitch p{font-size:clamp(13px,3.8vw,15px);text-wrap:initial}}
+
+.instrument{z-index:0}.pitch{position:relative;z-index:1}.flow{pointer-events:none;position:absolute;display:block}.motion{position:absolute;right:10.7%;top:6%;color:#204b5c;font:500 12px/1.35 "Helvetica Neue","PingFang SC",Arial,sans-serif;background:#eff7f9b5;border:1px solid #a1bbc4;border-radius:20px;padding:8px 12px;z-index:2}.motion span:not([hidden]){display:flex;align-items:center;gap:6px}.motion svg{width:14px;height:14px;color:#006d67}.motion:hover{background:#f6ffff;border-color:#498d95}.instrument[data-phase=end] img{filter:saturate(.47)}.instrument .label{pointer-events:none}
+.pitch h2{font-size:clamp(22px,2.28vw,36px);letter-spacing:-.015em}.pitch p{font-size:clamp(15px,1.29vw,18px)}
+html[lang=en] .pitch h2{font-size:clamp(24px,2.46vw,38px);max-width:17em;text-wrap:balance;line-height:1.17}html[lang=en] .pitch p{max-width:29em}html[lang=en] .pitch p br{display:none}
+.scenario{margin-top:56px;border-top:1px solid #b2cacf;padding-top:33px}.scenario h3{font-size:clamp(22px,2.1vw,32px);line-height:1.38;margin:10px 0}.scenario>p{max-width:60em}.cases{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin:24px 0}.cases article{padding:0 22px;border-left:3px solid #00ab99}.cases article+article{border-color:#8094b3}.cases p{margin-top:5px}.hint{min-height:82px}.time button{min-height:28px}.time button[aria-pressed=true]:before{top:-29px}
+@media(min-width:801px) and (max-width:1100px){.motion{right:10%;top:4%;padding:7px 10px}.pitch p br{display:none}.pitch h2{max-width:18em;text-wrap:balance}.pitch p{max-width:24em}.instrument img{max-height:73%}.pitch h1{font-size:9vw}}
+@media(max-width:800px){.motion{right:0;top:0;padding:7px 9px;font-size:11px;line-height:1.35}.cases{grid-template-columns:1fr;gap:18px}.cases article{padding:0 15px}.scenario{margin-top:32px}.scenario p{font-size:15px}.pitch p{font-size:15px}.hint{min-height:60px}.motion svg{width:12px;height:12px}}
+@media(max-width:540px){.motion{right:-2%;top:-2%;border-radius:16px}.pitch h2{font-size:clamp(17px,5.35vw,24px)}html[lang=zh-CN] .pitch p{font-size:clamp(13px,3.7vw,15px);text-wrap:balance}html[lang=zh-CN] .pitch p br{display:none}html[lang=en] .pitch p{font-size:14px}html[lang=en] .pitch h2{font-size:23px}.instrument{margin-top:23px}.hint{min-height:73px}html[lang=en] .hint{min-height:96px}.motion{padding:7px 8px}html[lang=en] .motion{font-size:10px}}
+@media(max-width:380px){.instrument{margin-top:30px}.motion{top:-8%;right:-3%}html[lang=en] .motion{top:-11%}}
+
+@media(min-width:350px) and (max-width:540px){html[lang=zh-CN] .pitch p br{display:block}html[lang=zh-CN] .pitch p{font-size:clamp(12.7px,3.58vw,15px);text-wrap:initial}}
+
+.field-links{display:flex;gap:0;align-items:center;flex-wrap:wrap;margin:14px 0 0}
+.field-links a{position:relative;font-size:14px;line-height:1.2;font-weight:550;color:#006962;display:inline-flex;align-items:center;padding-block:5px}
+.field-links a:not(:last-child):after{content:"";display:block;width:1px;height:12px;background:#92baba;margin:0 13px}
+.field-links a:hover{text-decoration:underline;text-underline-offset:5px}
+.pitch .actions{margin-top:22px}
+.stage{padding-top:clamp(66px,5.6vw,95px);padding-bottom:clamp(64px,5.4vw,94px)}
+.fields{margin-top:64px;scroll-margin-top:18px}
+.choices{display:flex;gap:42px;border-bottom:1px solid #b6c7cd}.choices button{padding:10px 0 14px;border-bottom:3px solid transparent;color:#466072}.choices button[aria-pressed=true]{color:#00675e;border-color:#00af99;font-weight:600}
+.cases-list article:not([hidden]){display:grid;grid-template-columns:41fr 53fr;gap:6%;align-items:start;padding:36px 0 28px}
+.cases-list h3{font-size:clamp(23px,2.2vw,34px);line-height:1.45;margin-top:11px;text-wrap:balance;letter-spacing:-.025em}
+.cases-list dl{display:grid;grid-template-columns:25fr 75fr;gap:12px 16px;font-size:15px;margin:0}
+.cases-list dt{font-weight:550}.cases-list dd{margin:0;color:#41586c}.fields aside{padding-top:15px;border-top:1px solid #c7d5db}
+html[lang=en] .field-links{max-width:480px;display:grid;grid-template-columns:1fr 1fr;gap:1px 10px}
+html[lang=en] .field-links a{font-size:14px}
+html[lang=en] .field-links a:after{display:none}
+html[lang=en] .field-links a:before{content:"";height:5px;width:5px;background:#00a998;border-radius:50%;margin-right:8px}
+html[lang=en] .stage{padding-top:54px;padding-bottom:54px}
+html[lang=en] .pitch h1{font-size:clamp(78px,8.7vw,140px)}
+@media(max-width:1100px){html[lang=en] .field-links a{font-size:13px}.field-links a:not(:last-child):after{margin:0 9px}.choices{gap:26px}}
+@media(max-width:800px){.stage,html[lang=en] .stage{padding:34px 0 0}.cases-list article:not([hidden]){grid-template-columns:1fr;gap:18px;padding:22px 0}.fields{margin-top:38px}.choices{gap:0;justify-content:space-between}.choices button{font-size:14px}.field-links{margin-top:9px}.pitch .actions{margin-top:17px}html[lang=en] .pitch h1{font-size:clamp(68px,18vw,102px)}html[lang=en] .choices{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}html[lang=en] .choices button{text-align:left}}
+@media(max-width:540px){.field-links a{font-size:13px}.field-links a:not(:last-child):after{margin:0 7px}.choices button{font-size:13px}.cases-list dl{font-size:14px;gap:10px}.pitch .actions{margin-top:14px}html[lang=en] .field-links a{font-size:12px}html[lang=en] .choices button{font-size:13px}.fields aside{font-size:13px}html[lang=en] .field-links{grid-template-columns:1.2fr 1fr;gap:0 6px}}
+@media(max-width:380px){.field-links a{font-size:12px}.field-links a:not(:last-child):after{margin:0 5px}.choices button{font-size:12px}html[lang=en] .field-links a{font-size:11px}html[lang=en] .choices button{font-size:12px}.cases-list dl{grid-template-columns:27fr 73fr}}
+</style></head>
+<body><a class="skip" href="#main">跳转至正文</a>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol viewBox="0 0 24 24" id="dl"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol viewBox="0 0 24 24" id="go"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol viewBox="0 0 24 24" id="book"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+<symbol viewBox="0 0 24 24" id="laptop"><path d="M4 16V5h16v11M2 17h20l-2 3H4z"/><path d="M9 11l2 2 4-5"/></symbol>
+<symbol viewBox="0 0 24 24" id="trace"><path d="M15 3H5v18h14V7l-4-4v5h4M9 12h6M9 16h4"/></symbol>
+<symbol viewBox="0 0 24 24" id="chart"><path d="M3 4v16h18M8 15V9m5 4V4m5 12v-5"/></symbol>
+<symbol viewBox="0 0 24 24" id="reactor"><path d="M8 3h8m-6 1v5l-7 10q-.5 2 2 2h14q2.5 0 2-2L14 9V4M7 14q4-2 6 0t4 0"/></symbol>
+<symbol viewBox="0 0 24 24" id="win"><path style="fill:currentColor;stroke:none" d="M2 5l8-1v7H2zm9.4-1.2L22 2v9H11.4zM2 12.5h8v7.4L2 19zm9.4 0H22V22l-10.6-1.8z"/></symbol>
+<symbol viewBox="0 0 24 24" id="mac"><path d="M5 3h14v13H5zM2 18l2 2h16l2-2zm9-5h2"/></symbol>
+<symbol viewBox="0 0 24 24" id="nix"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol></defs></svg>
+<header><div class="wrap row"><a class="brand" href="#main"><img src="ActiLCA-128.png" alt="">ActiLCA</a>
+<nav id="nav"><a href="#intro">应用领域</a><a href="#examples">计算示例</a><a href="#sim">仿真研究</a><a href="#guide">安装指南</a></nav><div class="controls"><button id="locale" type="button" lang="en" aria-label="Switch to English">EN</button>
+<a class="navlink btn" href="#downloads"><svg aria-hidden="true"><use href="#dl"/></svg> 下载中心</a>
+<button class="menu" aria-controls="nav" aria-expanded="false" aria-label="导航菜单"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button></div></div></header>
+<main id="main">
+<section class="hero"><div class="wrap stage">
+<div class="instrument"><div class="scope" aria-hidden="true"><svg viewBox="0 0 600 500" fill="none"><g stroke="currentColor" stroke-width="0.9"><circle cx="300" cy="250" r="230" stroke-dasharray="1 8" opacity=".64"/><path d="M125 74H87V112M475 74h38v38M125 426H87v-38m388 38h38v-38" opacity=".55"/><path d="M56 250h36m-18-18v36m434-18h36m-18-18v36"/><path d="M83 250a217 217 0 0 1 98-182M517 250a217 217 0 0 1-98 182" stroke-width="1.3" opacity=".65"/><path d="M91 250a209 209 0 0 1 78-163M509 250a209 209 0 0 1 -78 163" stroke-dasharray="1 6" stroke-width="4" opacity=".55"/></g><g class="pointer" stroke="white" stroke-width="1.5" fill="#00b29e"><circle cx="530" cy="250" r="11" stroke="none" opacity=".2"/><circle cx="530" cy="250" r="5.5"/></g></svg></div><img src="virtual-reactor.png" alt="青色光束照亮虚拟反应器中的粒子轨迹，概念图"><canvas class="flow" aria-hidden="true"></canvas>
+<button type="button" class="motion" hidden><span data-icon="pause"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M7 4v12M13 4v12" stroke-width="3"/></svg>暂停动效</span><span data-icon="play" hidden><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>播放动效</span><span data-icon="restart" hidden><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 4v5h5M3 9a7 7 0 1 1 1 5"/></svg>回到首测</span></button><div class="label"><i></i>BiOCl　/　虚拟反应器<br><span>首个案例 · 概念图</span></div></div>
+<div class="pitch"><div class="eyebrow"><i></i> 离线核验 · v0.2.5 <b></b> LOCAL FIRST</div>
+<h1 aria-label="ActiLCA">Act<span class="signal">i</span>LCA</h1><h2>面向实验与仿真的生命周期评价</h2>
+<p>同样的性能要求下，哪种方案的环境影响更小？<br>追溯差异来自哪种材料、哪道工序或哪次操作。</p>
+<div class="field-links" role="group" aria-label="选择应用领域"><a href="#applications" data-area="0">环境工程</a><a href="#applications" data-area="1">材料科学</a><a href="#applications" data-area="2">化学过程</a><a href="#applications" data-area="3">有限元仿真</a></div><div class="actions"><a class="btn primary" href="#downloads"><svg aria-hidden="true"><use href="#dl"/></svg> 获取与安装</a><a class="btn ghost" href="#examples">浏览计算示例 <svg aria-hidden="true"><use href="#go"/></svg></a></div>
+<div class="systems"><svg aria-hidden="true"><use href="#win"/></svg> Windows　 <svg aria-hidden="true"><use href="#mac"/></svg> macOS　 <svg aria-hidden="true"><use href="#nix"/></svg> Linux　 <span>目前可从源码安装</span></div></div></div>
+<div class="wrap strip"><div class="dial"><div class="tick" aria-hidden="true"></div><div class="time" role="group" aria-label="切换合成情景时间点">
+<button aria-pressed="true">130 <span>min</span></button><button aria-pressed="false">140 <span>min</span></button><button aria-pressed="false">150 <span>min</span></button></div></div>
+<div class="hint"><div class="mono">C-TC　/　合成策略示例</div><div id="event" aria-live="polite">首次观测。已达标就停机，否则根据返回信号决定是否复测。</div></div><a href="#sim" class="textlink">查看研究设计 <svg aria-hidden="true"><use href="#go"/></svg></a></div>
+</section>
+<section id="intro"><div class="wrap duo"><div class="lead"><small>01　/　应用领域与开发计划</small><h2>研究数据<br>留在自己的电脑上。</h2><p>ActiLCA 在本地核验生命周期评价结果。当前研究聚焦压电光催化，从 BiOCl 降解四环素拓展到跨材料对照。</p></div>
+<div class="features"><div><svg aria-hidden="true"><use href="#laptop"/></svg> <h3>离线读入</h3><p>本地读取 CSV 和 JSON。核验过程无需上传数据、连接大模型或安装 PiezoLCA。</p></div><div><svg aria-hidden="true"><use href="#chart"/></svg><h3>核对贡献</h3><p>核验版保留各过程的正负号，对照总量单列残差。贡献不全时，标明哪些结论仍有依据。</p></div><div><svg aria-hidden="true"><use href="#trace"/></svg><h3>回到原行</h3><p>从结果追溯文件行号、原始单位和数据来源。缺测、低于定量限和零值分开处理。</p></div></div></div><div class="wrap fields" id="applications"><div class="choices" role="group" aria-label="应用场景预览"><button type="button" data-v="0" aria-pressed="true" aria-controls="case-0">环境工程</button><button type="button" data-v="1" aria-pressed="false" aria-controls="case-1">材料科学</button><button type="button" data-v="2" aria-pressed="false" aria-controls="case-2">化学过程</button><button type="button" data-v="3" aria-pressed="false" aria-controls="case-3">有限元仿真</button></div><div aria-live="polite" class="cases-list"><article id="case-0" ><div><small>首个研究案例</small><h3>相同出水目标下，哪条处理路线负担更低？</h3></div><dl><dt>比较对象</dt><dd>光催化与压电光催化处理四环素废水。</dd><dt>需要的数据</dt><dd>终点浓度、净交付水量、电表读数、失败批次与取样损失。</dd><dt>拟支持的分析</dt><dd>按每立方米合格水核对能耗与环境影响，再研究何时检测和停机。</dd></dl></article><article id="case-1" hidden><div><small>后续规划</small><h3>寿命更长的催化剂，能抵消制备负担吗？</h3></div><dl><dt>比较对象</dt><dd>两种 BiOX 材料在相同处理任务下的全周期表现。</dd><dt>需要的数据</dt><dd>合成收率、原料与能耗、活性衰减、回收率和逐次补加量。</dd><dt>拟支持的分析</dt><dd>按累计合格处理量分摊制备和再生负担，识别材料选择发生变化的循环数。</dd></dl></article><article id="case-2" hidden><div><small>后续规划</small><h3>收率更高的合成路线，环境负担也更低吗？</h3></div><dl><dt>比较对象</dt><dd>制备同等纯度、同等性能产品的两条合成路线。</dd><dt>需要的数据</dt><dd>试剂投入、分离收率、溶剂回收、加热用电与废液处理。</dd><dt>拟支持的分析</dt><dd>换算到每千克合格产品，分解原料、分离与废物处理对总差异的贡献。</dd></dl></article><article id="case-3" hidden><div><small>后续规划</small><h3>改变反应器结构，节省的电量能抵消新增材料吗？</h3></div><dl><dt>比较对象</dt><dd>在相同处理性能、载荷约束和使用寿命下比较两种设计。</dd><dt>需要的数据</dt><dd>外部求解器导出的功率时间序列、材料体积、工况、边界和收敛记录。</dd><dt>拟支持的分析</dt><dd>对功率作时间积分，用体积与密度计算质量。核对计量边界后再进入清单，避免重复计入实测电量。</dd></dl></article></div><aside>现有工具可独立导入和核验结果。各领域功能分阶段开发，有限元求解由外部软件完成。</aside></div></section>
+<section id="examples"><div class="wrap duo"><div class="lead"><small>02　/　计算示例</small><h2>两种方案，<br>差别从哪里来？</h2><p>一份总量表能告诉你相差多少。再往下看一层，就能分清哪些过程拉开了差距，哪些抵消了变化。</p>
+<a class="textlink" download="ActiLCA-generic.csv" href="ActiLCA-generic.csv"><svg aria-hidden="true"><use href="#dl"/></svg> 下载甲乙原始算例 <span>CSV · 合成数据</span></a></div>
+<div class="examples"><div class="tabs" role="group" aria-label="切换手算示例"><button aria-pressed="true">完整贡献</button><button aria-pressed="false">缺少负项</button><button aria-pressed="false">合格水量</button></div>
+<div aria-live="polite" id="readout"><div class="unit">气候变化影响　·　kg CO₂e / 1 kg 参考产品</div><table><thead><tr><th>项目</th><th>甲</th><th>乙</th><th>乙 − 甲</th></tr></thead><tbody><tr><td>过程一</td><td>+12</td><td>+10</td><td>−2</td></tr><tr><td>过程二</td><td>−2</td><td>−0.5</td><td>+1.5</td></tr><tr><td>报告总量</td><td>10</td><td>9.5</td><td>−0.5</td></tr></tbody></table><p>过程一减少 2，过程二的负贡献缩小，抵消了 1.5。乙的净影响比甲低 0.5。</p></div></div></div></section>
+<section id="sim"><div class="wrap duo"><div class="lead"><small>03　/　本地仿真研究规划</small><h2>下一次采样，值得吗？</h2><p>以 BiOCl 压电光催化降解四环素为例。在虚拟反应器中，每次检测都有代价。策略需要根据已经收到的结果，决定何时检测、继续反应或停机。</p><p>首屏展示 C-TC 合成主例的条件策略。探索目标为 2 mg/L，时限 150 分钟，每次观测代价设为 4 g CO₂e。与上方 A13 算例分开比较。时间线只展示预先算好的策略。</p></div>
+<div class="simsteps"><div><b>01</b><span>观测</span>只读取此刻已经返回的样本</div><div><b>02</b><span>决策</span>继续、请求检测或停止反应</div><div><b>03</b><span>复算</span>从事件记录重建电耗与合格净水量</div><div><b>04</b><span>对照</span>在相同服务条件下比较策略</div></div></div><div class="wrap scenario"><small>第 140 分钟　/　复测还是继续？</small><h3>同一次复测，节电和减碳的判断可能不同</h3><p>在第 130 分钟尚未达标的两种情况下，假设复测花费 2 Wh，合计产生 4 g CO₂e。若确认达标，提前停机可少用 20 Wh，少产生 10 g CO₂e。</p>
+<div class="cases"><article><b>首测信号为“接近”</b><p>第 140 分钟达标的条件概率为 80%。复测预计节电 14 Wh，减少 4 g CO₂e。两个目标都支持复测。</p></article>
+<article><b>首测信号为“较远”</b><p>第 140 分钟达标的条件概率为 20%。复测预计节电 2 Wh，却增加 2 g CO₂e。若以气候影响为目标，应跳过复测。</p></article></div>
+<aside>以上为 C-TC 合成基准的条件期望。图中粒子只作示意，不能据此判断浓度或出水达标。</aside></div></section>
+<section id="downloads"><div class="wrap"><small>04　/　下载中心</small><h2>选择你的操作系统</h2><p>当前可从源码构建 Python 离线安装包。以下独立安装程序尚未发布，格式为规划。</p>
+<p style="display:flex;gap:1.6em;flex-wrap:wrap"><a class="textlink" href="https://github.com/William-Lebert/ActiLCA/blob/main/docs/quick-start.md">源码安装指南 ↗</a><a class="textlink" href="https://github.com/William-Lebert/ActiLCA">GitHub ↗</a></p><div class="platforms"><article><b>待发布</b><svg aria-hidden="true"><use href="#win"/></svg><h3>Windows</h3><p>x64　·　EXE</p><a data-os="Windows" href="#guide">安装准备 <svg aria-hidden="true"><use href="#go"/></svg></a></article><article><b>待发布</b><svg aria-hidden="true"><use href="#mac"/></svg><h3>macOS</h3><p>Apple 芯片 / Intel　·　DMG</p><a data-os="macOS" href="#guide">安装准备 <svg aria-hidden="true"><use href="#go"/></svg></a></article><article><b>待发布</b><svg aria-hidden="true"><use href="#nix"/></svg><h3>Linux</h3><p>x86-64　·　AppImage</p><a data-os="Linux" href="#guide">安装准备 <svg aria-hidden="true"><use href="#go"/></svg></a></article></div>
+<aside>当前提供命令行和 Python 接口。图形界面与反应器仿真尚未发布。</aside>
+</div></section>
+<section id="guide"><div class="wrap duo"><div class="lead"><small>05　/　安装指南</small><h2>在自己的电脑上开始</h2><p>按双语指南构建并安装，再用上方合成算例检查结果。</p></div>
+<div class="faq"><details open><summary>如何准备离线安装？</summary><p id="platform">使用 Python 3.11 构建 wheel，在独立的 Python 3.11 或 3.12 环境中离线安装。</p></details>
+<details><summary>如何核验首次运行结果？</summary><p>甲乙 CSV 应有 2 个案例、6 条记录、3 次换算。乙的 9500 g CO₂e 等于 9.5 kg CO₂e。</p></details>
+<details><summary>必须安装 PiezoLCA 或连接大模型吗？</summary><p>本地核验只需要本机文件。PiezoLCA 是后续可选的计算来源。</p></details>
+<details><summary>什么时候可以运行仿真？</summary><p>待本地模拟器通过事件回放、观测隔离和独立复算，下载页才会标明对应的仿真支持。当前没有可安装的仿真版本。</p></details></div></div></section>
+</main><footer><div class="wrap row"><a class="brand" href="#main"><img src="ActiLCA-128.png" alt="">ActiLCA</a><span>Active Sensing · Action · Life Cycle Assessment</span><a href="#main">返回顶部 ↑</a></div></footer><script>const menu=document.querySelector('.menu'),nav=document.querySelector('nav');
+function toggle(open){nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open))}
+menu.onclick=()=>toggle(!nav.classList.contains('open'));document.addEventListener('click',e=>{if(!menu.contains(e.target))toggle(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}});
+const pane=document.querySelector('#readout'),tabs=[...document.querySelectorAll('.tabs button')];
+const panels=[pane.innerHTML,pane.innerHTML.replace('<td>−0.5</td><td>+1.5</td>','<td>缺失</td><td>待核</td>').replace(/<p>.*?<\/p>/,'<p>乙的已知贡献为 10，比总量高 0.5。两份独立总量仍可比，但不能用差额补造过程二，也不能完整解释差异。</p>'),
+'<div class="unit">A13　·　合格水量与运行用电</div><table><thead><tr><th>原量与指标</th><th>光催化</th><th>压电光催化</th></tr></thead><tbody><tr><td>用电 (kWh)</td><td>1.20</td><td>1.00</td></tr><tr><td>合格水 (m³)</td><td>1.00</td><td>0.80</td></tr><tr><td>用电 (kWh/m³)</td><td>1.20</td><td>1.25</td></tr></tbody></table><p>合成情景下，双方均在 130 分钟内达到四环素 ≤ 3 mg/L。压电光催化每批少用 0.20 kWh，每立方米合格水却多用 0.05 kWh。</p>'];
+tabs.forEach((t,i)=>t.onclick=()=>{for(const b of tabs)b.setAttribute('aria-pressed',String(t===b));pane.innerHTML=panels[i];translate()});
+const notes=['Windows 可用 py -3.11 构建 wheel，再用虚拟环境中的 Scripts/python.exe 安装。','macOS 可用 Python 3.11 构建 wheel，并在独立虚拟环境里安装。尚无 DMG 下载。','Linux 可用 Python 3.11 构建 wheel，再用虚拟环境中的 bin/python 安装。'];
+document.querySelectorAll('.platforms a').forEach((a,i)=>a.onclick=()=>{const p=document.getElementById('platform');p.textContent=notes[i];p.parentNode.open=true;p.previousElementSibling.textContent=a.dataset.os+' 如何准备离线安装？';translate()})
+const marks=Array.from(document.querySelectorAll('.time button'));
+const messages=['首次观测。已达标就停机，否则根据返回信号决定是否复测。','仅在信号为“接近”时复测。若为“较远”，这次检测虽能省电，却会增加气候负担。','到达时限，停止反应。独立核对合格净水量和累计环境负担。'];
+marks.forEach((m,i)=>m.onclick=()=>{for(const b of marks)b.setAttribute('aria-pressed',String(b===m));document.getElementById('event').textContent=messages[i];translate()});
+const lexicon={"跳转至正文": "Skip to content", "计算示例": "Examples", "仿真研究": "Simulation", "安装指南": "Installation", "下载中心": "Downloads", "BiOCl　/　虚拟反应器": "BiOCl / Virtual reactor", "浏览计算示例": "See examples", "C-TC　/　合成策略示例": "C-TC / Synthetic policy example", "查看研究设计": "Study design", "研究数据": "Your research data ", "留在自己的电脑上。": "stays on your computer.", "离线读入": "Offline import", "核对贡献": "Contributions", "核验版保留各过程的正负号，对照总量单列残差。贡献不全时，标明哪些结论仍有依据。": "Keep positive and negative values, compare their sum with the total and show any residual. Incomplete data limits what you can explain.", "回到原行": "Source records", "从结果追溯文件行号、原始单位和数据来源。缺测、低于定量限和零值分开处理。": "Trace a result to its original row, unit and source. Distinguish missing data and values below the quantification limit from zero.", "02　/　计算示例": "02 / Examples", "两种方案，": "Two scenarios. ", "差别从哪里来？": "What changed?", "一份总量表能告诉你相差多少。再往下看一层，就能分清哪些过程拉开了差距，哪些抵消了变化。": "Totals tell you how much changed. A process breakdown shows which changes add up and which offset each other.", "下载甲乙原始算例": "Download A/B data", "CSV · 合成数据": "CSV · Synthetic data", "完整贡献": "Complete", "缺少负项": "Missing term", "合格水量": "Water yield", "气候变化影响　·　kg CO₂e / 1 kg 参考产品": "Climate change · kg CO₂e per 1 kg of reference product", "项目": "Item", "甲": "A", "乙": "B", "乙 − 甲": "B − A", "过程一": "Process 1", "过程二": "Process 2", "报告总量": "Reported total", "过程一减少 2，过程二的负贡献缩小，抵消了 1.5。乙的净影响比甲低 0.5。": "Process 1 falls by 2. The smaller negative contribution from process 2 offsets 1.5 of that reduction. B is 0.5 lower overall.", "03　/　本地仿真研究规划": "03 / Planned simulation research", "下一次采样，值得吗？": "Is another sample worth it?", "以 BiOCl 压电光催化降解四环素为例。在虚拟反应器中，每次检测都有代价。策略需要根据已经收到的结果，决定何时检测、继续反应或停机。": "Consider tetracycline degradation by BiOCl piezo-photocatalysis. Each measurement has an environmental cost. The policy can only use results that have arrived when it decides to continue, sample or stop.", "首屏展示 C-TC 合成主例的条件策略。探索目标为 2 mg/L，时限 150 分钟，每次观测代价设为 4 g CO₂e。与上方 A13 算例分开比较。时间线只展示预先算好的策略。": "The timeline illustrates a precomputed policy for the synthetic C-TC case. It assumes an exploratory target of 2 mg/L, a 150-minute limit and 4 g CO₂e per observation. The A13 example uses different conditions.", "观测": "Observe", "只读取此刻已经返回的样本": "Read only results already available.", "决策": "Decide", "继续、请求检测或停止反应": "Continue, request a test or stop the reaction.", "复算": "Recalculate", "从事件记录重建电耗与合格净水量": "Reconstruct electricity use and net qualifying water from events.", "对照": "Compare", "在相同服务条件下比较策略": "Assess policies under the same service requirements.", "04　/　下载中心": "04 / Downloads", "选择你的操作系统": "Choose your operating system", "05　/　安装指南": "05 / Installation", "在自己的电脑上开始": "Get ready to work locally", "如何准备离线安装？": "How do I prepare for offline installation?", "如何核验首次运行结果？": "How do I check the first run?", "必须安装 PiezoLCA 或连接大模型吗？": "Will I need PiezoLCA or a language model?", "什么时候可以运行仿真？": "When can I run simulations?", "待本地模拟器通过事件回放、观测隔离和独立复算，下载页才会标明对应的仿真支持。当前没有可安装的仿真版本。": "The downloads page will indicate support once the local simulator passes event replay, observation isolation and independent recalculation tests. No simulation build is available yet.", "返回顶部 ↑": "Back to top ↑", "待发布": "Unreleased", "安装准备": "Setup", "Apple 芯片 / Intel　·　DMG": "Apple silicon / Intel · DMG", "缺失": "Missing", "待核": "Withheld", "乙的已知贡献为 10，比总量高 0.5。两份独立总量仍可比，但不能用差额补造过程二，也不能完整解释差异。": "Known contributions for B sum to 10, exceeding its total by 0.5. The independent totals are still comparable. The residual cannot replace process 2 or support full attribution.", "A13　·　合格水量与运行用电": "A13 · Qualifying water and electricity use", "原量与指标": "Measure", "光催化": "PC", "压电光催化": "PPC", "用电 (kWh)": "Energy (kWh)", "合格水 (m³)": "Water (m³)", "用电 (kWh/m³)": "kWh/m³", "合成情景下，双方均在 130 分钟内达到四环素 ≤ 3 mg/L。压电光催化每批少用 0.20 kWh，每立方米合格水却多用 0.05 kWh。": "In this synthetic case, photocatalysis (PC) and piezo-photocatalysis (PPC) both reach ≤ 3 mg/L of tetracycline within 130 minutes. PPC uses 0.20 kWh less per batch but 0.05 kWh more per m³ of qualifying water.", "导航菜单": "Navigation menu", "切换合成情景时间点": "Select a time in the synthetic case", "切换手算示例": "Select a worked example", "青色光束照亮虚拟反应器中的粒子轨迹，概念图": "Concept illustration of a virtual reactor with particles lit by a turquoise beam", "Windows 如何准备离线安装？": "How do I prepare for offline installation on Windows?", "macOS 如何准备离线安装？": "How do I prepare for offline installation on macOS?", "Linux 如何准备离线安装？": "How do I prepare for offline installation on Linux?", "首次观测。已达标就停机，否则根据返回信号决定是否复测。": "Take the first sample. Stop if the target is met. Otherwise, use the signal to decide whether to test again.", "仅在信号为“接近”时复测。若为“较远”，这次检测虽能省电，却会增加气候负担。": "Test again only after a “near target” signal. A test after a “far” signal would save energy but increase climate impact.", "到达时限，停止反应。独立核对合格净水量和累计环境负担。": "Stop at the time limit. Independently check the net volume of qualifying water and the total environmental burden.", "暂停动效": "Pause motion", "播放动效": "Play motion", "回到首测": "Back to 130 min", "第 140 分钟　/　复测还是继续？": "140 min / Test again or continue?", "同一次复测，节电和减碳的判断可能不同": "Saving energy and cutting emissions can lead to different decisions", "在第 130 分钟尚未达标的两种情况下，假设复测花费 2 Wh，合计产生 4 g CO₂e。若确认达标，提前停机可少用 20 Wh，少产生 10 g CO₂e。": "For either signal below the target at 130 minutes, a second test costs 2 Wh and a total of 4 g CO₂e. If it confirms success, stopping early saves 20 Wh and 10 g CO₂e.", "首测信号为“接近”": "First signal: near target", "第 140 分钟达标的条件概率为 80%。复测预计节电 14 Wh，减少 4 g CO₂e。两个目标都支持复测。": "The probability of meeting the target at 140 minutes is 80%. Retesting saves an expected 14 Wh and 4 g CO₂e. Both objectives favor retesting.", "首测信号为“较远”": "First signal: far from target", "第 140 分钟达标的条件概率为 20%。复测预计节电 2 Wh，却增加 2 g CO₂e。若以气候影响为目标，应跳过复测。": "The probability of meeting the target at 140 minutes is 20%. Retesting saves an expected 2 Wh but adds 2 g CO₂e. Skip the test to minimize climate impact.", "以上为 C-TC 合成基准的条件期望。图中粒子只作示意，不能据此判断浓度或出水达标。": "These are conditional expectations from the synthetic C-TC benchmark. The particles illustrate motion only. They do not indicate concentration or water quality.", "ActiLCA · 面向实验与仿真的生命周期评价": "ActiLCA · Life cycle assessment for experiments and simulation", "面向实验与仿真的生命周期评价": "Life cycle assessment for experiments and simulation", "同样的性能要求下，哪种方案的环境影响更小？": "Which option has less environmental impact for the same performance? ", "追溯差异来自哪种材料、哪道工序或哪次操作。": "Trace the difference to a material, process or operating decision.", "应用领域": "Applications", "01　/　应用领域与开发计划": "01 / Applications and roadmap", "ActiLCA 面向实验与仿真的生命周期评价研究，规划覆盖环境工程、材料科学、化学过程和有限元结果分析。": "ActiLCA is a planned local LCA tool for environmental engineering, materials science, chemistry and finite element results.", "首个案例 · 概念图": "First case · Concept art", "环境工程": "Environmental engineering", "相同出水目标下，哪条处理路线负担更低？": "Which treatment route has less impact for the same effluent target?", "光催化与压电光催化处理四环素废水。": "Photocatalysis and piezo-photocatalysis for tetracycline removal.", "终点浓度、净交付水量、电表读数、失败批次与取样损失。": "Final concentration, net water delivered, meter readings, failed batches and sampling losses.", "按每立方米合格水核对能耗与环境影响，再研究何时检测和停机。": "Check energy and impacts per cubic metre of qualifying water, then study when to test and stop.", "材料科学": "Materials science", "寿命更长的催化剂，能抵消制备负担吗？": "Can a longer catalyst life offset a higher production impact?", "两种 BiOX 材料在相同处理任务下的全周期表现。": "Two BiOX materials providing the same treatment service over their useful lives.", "合成收率、原料与能耗、活性衰减、回收率和逐次补加量。": "Synthesis yield, precursor and energy inputs, deactivation, recovery and make-up material per cycle.", "按累计合格处理量分摊制备和再生负担，识别材料选择发生变化的循环数。": "Allocate production and regeneration impacts across total qualifying output and find when the preferred material changes.", "化学过程": "Chemistry", "收率更高的合成路线，环境负担也更低吗？": "Does a higher synthesis yield mean a lower impact?", "制备同等纯度、同等性能产品的两条合成路线。": "Two synthesis routes for a product of equivalent purity and performance.", "试剂投入、分离收率、溶剂回收、加热用电与废液处理。": "Reagents, isolated yield, solvent recovery, heating electricity and waste treatment.", "换算到每千克合格产品，分解原料、分离与废物处理对总差异的贡献。": "Compare per kilogram of on-spec product and attribute the difference to inputs, separation and waste treatment.", "有限元仿真": "Finite element analysis", "改变反应器结构，节省的电量能抵消新增材料吗？": "Can electricity savings offset extra material in a reactor redesign?", "在相同处理性能、载荷约束和使用寿命下比较两种设计。": "Two designs with equivalent treatment performance, load constraints and lifetime.", "外部求解器导出的功率时间序列、材料体积、工况、边界和收敛记录。": "Power histories, material volumes, operating conditions, boundaries and convergence records exported by an external solver.", "对功率作时间积分，用体积与密度计算质量。核对计量边界后再进入清单，避免重复计入实测电量。": "Integrate power over time and derive mass from volume and density. Check the metering boundary and avoid double counting measured electricity.", "比较对象": "Comparison", "需要的数据": "Data required", "拟支持的分析": "Planned analysis", "选择应用领域": "Choose an application", "应用场景预览": "Preview an application", "首个研究案例": "First research case", "后续规划": "Planned extension", "离线核验 · v0.2.5": "Offline review · v0.2.5", "获取与安装": "Get ActiLCA", "目前可从源码安装": "Build from source", "本地读取 CSV 和 JSON。核验过程无需上传数据、连接大模型或安装 PiezoLCA。": "Check CSV and JSON files locally without uploads, an AI model or PiezoLCA.", "ActiLCA 在本地核验生命周期评价结果。当前研究聚焦压电光催化，从 BiOCl 降解四环素拓展到跨材料对照。": "ActiLCA checks life cycle assessment results locally. Research focuses on piezo-photocatalysis, from tetracycline degradation with BiOCl to comparisons across materials.", "现有工具可独立导入和核验结果。各领域功能分阶段开发，有限元求解由外部软件完成。": "Import and review results independently today. Domain tools are planned in stages. Finite element analysis uses external solvers.", "当前可从源码构建 Python 离线安装包。以下独立安装程序尚未发布，格式为规划。": "Build an offline Python wheel from source today. Native installers in the formats below are planned and have not been released.", "当前提供命令行和 Python 接口。图形界面与反应器仿真尚未发布。": "The CLI and Python API are available. The graphical interface and reactor simulator are not released.", "按双语指南构建并安装，再用上方合成算例检查结果。": "Follow the bilingual guide to build and install, then check the synthetic example above.", "使用 Python 3.11 构建 wheel，在独立的 Python 3.11 或 3.12 环境中离线安装。": "Build the wheel with Python 3.11. Install offline in an isolated Python 3.11 or 3.12 environment.", "甲乙 CSV 应有 2 个案例、6 条记录、3 次换算。乙的 9500 g CO₂e 等于 9.5 kg CO₂e。": "Expect two cases, six records and three conversions in the CSV. The second total converts from 9500 g to 9.5 kg CO₂e.", "本地核验只需要本机文件。PiezoLCA 是后续可选的计算来源。": "Local review only requires local files. PiezoLCA is planned as an optional calculation source.", "Windows 可用 py -3.11 构建 wheel，再用虚拟环境中的 Scripts/python.exe 安装。": "On Windows, build with py -3.11 and install with Scripts/python.exe in a virtual environment.", "macOS 可用 Python 3.11 构建 wheel，并在独立虚拟环境里安装。尚无 DMG 下载。": "On macOS, build with Python 3.11 and install in a virtual environment. No DMG is available.", "Linux 可用 Python 3.11 构建 wheel，再用虚拟环境中的 bin/python 安装。": "On Linux, build with Python 3.11 and install using bin/python in a virtual environment.", "源码安装指南 ↗": "Build guide ↗"};
+const originalText=new WeakMap(),originalAttrs=new WeakMap(),switcher=document.querySelector('#locale');
+let lang=new URL(location.href).searchParams.get('lang');
+if(!['zh','en'].includes(lang)){try{lang=localStorage.getItem('actilca-locale')}catch{}}
+if(!['zh','en'].includes(lang))lang='zh';
+function translate(){
+const en=lang==='en';document.documentElement.lang=en?'en':'zh-CN';
+const walk=document.createTreeWalker(document,NodeFilter.SHOW_TEXT);
+for(let n=walk.nextNode();n;n=walk.nextNode()){
+ if(['SCRIPT','STYLE'].includes(n.parentElement?.tagName)||n.parentElement===switcher)continue;
+ if(!originalText.has(n))originalText.set(n,n.data);
+ const zh=originalText.get(n),key=zh.trim();
+ if(Object.hasOwn(lexicon,key))n.data=en?zh.replace(key,lexicon[key]):zh;
+}
+for(const el of document.querySelectorAll('[aria-label],img[alt],meta[name="description"]')){
+ if(el===switcher)continue;
+ const k=el.hasAttribute('aria-label')?'aria-label':el.hasAttribute('alt')?'alt':'content';
+ if(!originalAttrs.has(el))originalAttrs.set(el,el.getAttribute(k));
+ const v=originalAttrs.get(el);if(Object.hasOwn(lexicon,v))el.setAttribute(k,en?lexicon[v]:v);
+}
+switcher.textContent=en?'中文':'EN';switcher.lang=en?'zh-CN':'en';switcher.setAttribute('aria-label',en?'切换至中文':'Switch to English');
+}
+switcher.onclick=()=>{lang=lang==='zh'?'en':'zh';translate();try{localStorage.setItem('actilca-locale',lang)}catch{}
+try{const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url.href)}catch{}};
+translate();
+const choices=[...document.querySelectorAll(".choices button")];function selectArea(i){choices.forEach((btn,j)=>{btn.setAttribute("aria-pressed",String(i===j));document.getElementById("case-"+j).hidden=j!==i})}choices.forEach((b,i)=>b.onclick=()=>selectArea(i));document.querySelectorAll(".field-links a").forEach((a,i)=>a.onclick=()=>selectArea(i));
+
+// Schematic particle motion in the glass cell. No kinetic or LCIA solver runs here.
+(()=>{
+const vessel=document.querySelector('.instrument'),art=vessel.querySelector('img');
+const canvas=vessel.querySelector('canvas'),button=vessel.querySelector('.motion');
+const ctx=canvas.getContext('2d'); if(!ctx)return;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let paused=reduce.matches,visible=false,frame=0,last=0,clock=0,step=0,peak=0,ready=false;
+const TAU=2*Math.PI, sin=Math.sin,cos=Math.cos;
+const glow=document.createElement('canvas');glow.width=glow.height=64;
+const pen=glow.getContext('2d'),gradient=pen.createRadialGradient(32,32,0,32,32,32);
+for(const [offset,col] of [[0,'#ffffff'],[.115,'#ecffff'],[.25,'#78fffaad'],[.51,'#29e6e840'],[1,'#0fffff00']])gradient.addColorStop(offset,col);
+pen.fillStyle=gradient;pen.fillRect(0,0,64,64);
+let seed=91;
+function random(){seed=(seed*16807)%2147483647;return seed/2147483647}
+const points=Array.from({length:530},()=>({phase:random()*TAU,phi:random()*TAU,offset:random(),size:random(),u:random()}));
+function light(x,y,r,opacity){
+ ctx.globalAlpha=Math.max(0,Math.min(1,opacity));ctx.drawImage(glow,x-r,y-r,r*2,r*2);
+}
+function oval(y,rx,ry,opacity,width,color){
+ ctx.globalAlpha=opacity;ctx.beginPath();ctx.ellipse(770,y,rx,ry,0,0,TAU);
+ ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
+}
+function orbit(a){
+ const u=cos(a),v=sin(a);
+ return [781+357*u,455-174*u+79*v,v]
+}
+function draw(){
+ if(!ready)return;
+ const t=clock;
+ ctx.clearRect(0,0,1536,1024);
+ if(step===2){
+   ctx.save();ctx.globalAlpha=.28;ctx.fillStyle='#406776';ctx.beginPath();
+   ctx.roundRect(550,220,440,584,35);ctx.fill();ctx.restore();return
+ }
+ ctx.save();ctx.globalCompositeOperation='lighter';
+ ctx.beginPath();ctx.moveTo(552,255);ctx.bezierCurveTo(566,209,962,209,988,255);
+ ctx.lineTo(988,766);ctx.bezierCurveTo(980,813,568,813,552,766);ctx.closePath();ctx.clip();
+ // A toroidal circulation in cylindrical coordinates. Axial velocity changes sign
+ // at the surface and base. Project depth onto the tilted elliptical cross section.
+ const omega=t*TAU/6;
+ for(let j=0;j<points.length;j++){
+   const p=points[j],a=p.phase+omega*(1+.35*p.u),f=p.phi+omega*(.37+.18*p.u);
+   const r=115+(25+62*p.offset)*cos(f);
+   const z=r*sin(a),y=506+(166+76*p.u)*sin(f)+z*.116;
+   const x=770+r*cos(a),near=(z/205+1)/2,sz=(2.4+8*p.size*p.size)*(.64+.58*near);
+   const opacity=(.24+.64*near)*(.79+.21*sin(a*2+p.phi));
+   light(x,y,sz,opacity);
+ }
+ // A moving band of tracers makes the spiral legible at small sizes.
+ for(let j=0;j<156;j++){
+   const p=points[j],u=(p.offset+t/7.8)%1,a=u*TAU*1.42-omega+p.u*.29;
+   const r=65+48*sin(u*Math.PI)+p.size*28;
+   const depth=sin(a),fade=Math.min(1,u*9,(1-u)*9);
+   const x=771+cos(a)*r,y=761-505*u+depth*16+8*sin(p.phase);
+   light(x,y,5+p.size*10,fade*(.45+.29*depth));
+   if(j%12===0){
+     ctx.beginPath();ctx.moveTo(x,y);
+     for(let k=1;k<=10;k++)ctx.lineTo(771+cos(a+.013*k)*r,y+sin(a+.013*k)*16-depth*16+k*1.9);
+     ctx.lineWidth=1.7;ctx.strokeStyle='#81fff9';ctx.globalAlpha=.25*fade;ctx.stroke()
+   }
+ }
+ for(let k=0;k<2;k++){
+   const u=(t/3.6+.5*k)%1;light(772,242+u*530,73,Math.sin(u*Math.PI)*.34)
+ }
+ for(let k=0;k<3;k++){
+   const u=(t/4+k/3)%1;oval(255,30+u*180,4+u*21,.4*sin(Math.PI*u),2.2,'#90fffc')
+ }
+ if(peak>0){
+   const y=266+477*(1-peak),alpha=.78*sin(Math.PI*peak);
+   oval(y,213,26,alpha,3.8,'#cafffa');oval(y,212,26,alpha*.25,16,'#33fff0');
+   light(771,y,105,alpha*.6)
+ }
+ ctx.restore();
+ // The rear arc passes behind the cell. The leading dot follows the front arc.
+ ctx.save();
+ const a=omega+.56;
+ for(let j=42;j>=0;j--){
+   const [x,y,v]=orbit(a-j*.009);
+   if(v<0&&x>526&&x<1016)continue;
+   const f=1-j/43;ctx.globalAlpha=f*(v<0?.33:.9);
+   ctx.beginPath();ctx.arc(x,y,1+3.7*f,0,TAU);ctx.fillStyle='#00d6cc';ctx.fill();
+   if(!j){
+     light(x,y,38,.98);ctx.globalAlpha=1;ctx.beginPath();ctx.arc(x,y,8,0,TAU);
+     ctx.fillStyle='#faffff';ctx.fill();ctx.strokeStyle='#0ac9bd';ctx.lineWidth=2.5;ctx.stroke()
+   }
+ }
+ light(1144,264,30+7*sin(2*omega),.35+.19*cos(2*omega));ctx.restore()
+}
+function resize(){
+ const box=art.getBoundingClientRect();if(!art.naturalWidth||box.width===0)return;
+ const dpr=Math.min(2,Math.max(1.5,devicePixelRatio||1));
+ canvas.style.width=box.width+'px';canvas.style.height=box.height+'px';
+ canvas.width=Math.round(box.width*dpr);canvas.height=Math.round(box.height*dpr);
+ ctx.setTransform(canvas.width/1536,0,0,canvas.height/1024,0,0);ready=true;draw()
+}
+function tick(now){
+ frame=requestAnimationFrame(tick);
+ if(last&&now-last<31)return;
+ const dt=last?Math.min(.08,(now-last)/1000):0;
+ last=now;clock+=dt;peak=Math.max(0,peak-dt/1.25);draw()
+}
+function sync(){
+ cancelAnimationFrame(frame);frame=0;last=0;
+ const ended=step===2;
+ const state=ended?'restart':paused?'play':'pause';
+ button.dataset.mode=state;
+ for(const item of button.querySelectorAll('span'))item.hidden=item.dataset.icon!==state;
+ button.hidden=false;
+ vessel.dataset.phase=ended?'end':'run';
+ if(visible&&!document.hidden&&!paused&&!ended)frame=requestAnimationFrame(tick);
+}
+button.onclick=()=>{
+ if(step===2){marks[0].click();return}
+ paused=!paused;
+ if(!paused)peak=1;
+ sync()
+};
+marks.forEach((b,i)=>b.addEventListener('click',()=>{
+ step=i;peak=paused?0:1;draw();sync()
+}));
+reduce.addEventListener('change',()=>{paused=reduce.matches;peak=0;sync()});
+if('IntersectionObserver' in window){
+ new IntersectionObserver(entries=>{visible=entries[entries.length-1].isIntersecting;sync()}).observe(vessel);
+}else visible=true;
+document.addEventListener('visibilitychange',sync);
+if('ResizeObserver' in window)new ResizeObserver(resize).observe(art);
+else window.addEventListener('resize',resize);
+art.addEventListener('load',resize);resize();sync()
+})();</script></body></html>
