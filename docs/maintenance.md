@@ -36,3 +36,9 @@ A zero net volume in the declaration now triggers `zero_declared_volume` when th
 同一案例中，多条贡献记录共用一个过程编号时，过程差保留全部原始出处，不再选取其中一条作为唯一操作数。若清单中同一编号被重复声明，明细不再沿用最后一条声明的名称和阶段。两种歧义仍阻断过程差，符合条件的独立总量差可以单独复核。不同案例可以使用相同的过程编号。
 
 When several contributions share a process ID within one case, the comparison retains every source reference and leaves the ambiguous operand key empty. Duplicate declarations no longer assign a name or stage by input order. Both cases still block process attribution. Independently supported totals remain eligible for review. Matching IDs across distinct cases are valid.
+
+### 0.2.5
+
+过程编号一致时，只有双方均声明了过程，且阶段已知、相同，才标为匹配。缺少过程声明显示 `undeclared_process`。任一阶段为空值或 `unknown` 时显示 `unknown_stage`。只有已知阶段不同时才显示 `stage_mismatch`。这些情况仍阻断过程归因，不影响有独立证据的总量差。旧报告请保留，在新目录复核受影响的配对。
+
+Matching process IDs require declarations on both sides and equal, known stages. An absent declaration yields `undeclared_process`. A null or `unknown` stage yields `unknown_stage`. Only different known stages yield `stage_mismatch`. These cases still block attribution without suppressing independently supported total differences. Keep earlier reports and rerun affected pairs in a new directory.

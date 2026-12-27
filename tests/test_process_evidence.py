@@ -1,4 +1,4 @@
-"""An independent synthetic ledger with repeated process identifiers."""
+"""An independent synthetic ledger for process identity and stage checks."""
 
 import csv
 import hashlib
@@ -92,6 +92,9 @@ class ProcessEvidence(unittest.TestCase):
             self.assertEqual(result["total_difference"]["value"], "2")
             pair = result["pairs"][0]
             self.assertEqual(json.loads(entry["source_refs"]), pair["source_refs"])
+            self.assertEqual(entry["match"], pair["match"])
+            html = (out / "report.html").read_text(encoding="utf-8")
+            self.assertIn("mix · " + pair["match"] + "　", html)
             return result
 
     def test_repeated_contributions_keep_all_sources(self):
@@ -127,3 +130,30 @@ class ProcessEvidence(unittest.TestCase):
         self.assertEqual(pair["match"], "matched")
         self.assertEqual(pair["difference"]["value"], "2")
         self.assertEqual(len(pair["source_refs"]), 2)
+
+    def test_unknown_stages_cannot_establish_a_match_or_a_conflict(self):
+        for left, right in (
+            (None, None),
+            ("unknown", "unknown"),
+            (None, "unknown"),
+            ("plant", None),
+            ("unknown", "plant"),
+        ):
+            with self.subTest(left=left, right=right):
+                self.cases["before"]["processes"][0]["stage"] = left
+                self.cases["after"]["processes"][0]["stage"] = right
+                pair = self.review()["pairs"][0]
+                self.assertEqual(pair["match"], "unknown_stage")
+                self.assertIsNone(pair["difference"]["value"])
+
+    def test_missing_declaration_is_not_a_known_stage_conflict(self):
+        self.cases["after"]["processes"] = []
+        pair = self.review()["pairs"][0]
+        self.assertEqual(pair["match"], "undeclared_process")
+        self.assertIsNone(pair["difference"]["value"])
+
+    def test_distinct_known_stages_are_a_conflict(self):
+        self.cases["after"]["processes"][0]["stage"] = "shipping"
+        pair = self.review()["pairs"][0]
+        self.assertEqual(pair["match"], "stage_mismatch")
+        self.assertIsNone(pair["difference"]["value"])

@@ -318,11 +318,11 @@ def impact(cases, groups):
             problem = "unmatched_process"
         elif any(pid in s["duplicates"] for s in sides):
             problem = "duplicate_process"
-        elif (
-            not x["process"]
-            or not y["process"]
-            or x["process"]["stage"] != y["process"]["stage"]
-        ):
+        elif not x["process"] or not y["process"]:
+            problem = "undeclared_process"
+        elif any(r["process"]["stage"] in (None, "unknown") for r in (x, y)):
+            problem = "unknown_stage"
+        elif x["process"]["stage"] != y["process"]["stage"]:
             problem = "stage_mismatch"
         if problem:
             blockers.append(problem)
