@@ -24,3 +24,9 @@ The HTML claim table now includes the exact batch electricity difference and its
 新增公开算例必须独立合成。实验数据、论文提取值、盲算文件及可反推原始数据的输出留在获准的本地空间。提交前逐项审核样例来源、提交范围和实际构建产物。
 
 Use independently constructed synthetic inputs for new public examples. Keep experimental records, literature extracts, blind tests and identifiable derivatives in authorized local storage. Review provenance, outgoing commits and built artifacts before sharing.
+
+### 0.2.3
+
+当声明的净交付量为零，而原表水量缺失、低于检测限或定量限，或为正数时，新增 `zero_declared_volume` 诊断。原表若没有精确水量，保留缺证原因，比较从证据不足改为不可比。声明不能替代计量。已记录的零值仍使用 `zero_volume`。批电差、强度公式和文件格式不变。
+
+A zero net volume in the declaration now triggers `zero_declared_volume` when the source volume is missing, censored or positive. Without an exact source volume the comparison changes from insufficient evidence to not comparable, retaining the original evidence gap. A recorded zero still uses `zero_volume`. Batch electricity, intensity formulas and file formats are unchanged.

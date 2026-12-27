@@ -186,3 +186,36 @@ class WaterEvidence(unittest.TestCase):
         self.assertIn("right:missing_volume", r["reasons"])
         del self.right["sample_min"]
         self.review("invalid", invalid=True)
+
+    def test_declared_zero_with_unresolved_or_positive_record(self):
+        self.right["net_m3"] = "0.000"
+        for state, value, limit in (
+            ("missing", None, None),
+            ("below_loq", None, "0.08"),
+            ("exact", "4", None),
+        ):
+            with self.subTest(state=state):
+                self.rows[-1].update(state=state, value=value, limit=limit)
+                r = self.review(state)
+                side = r["sides"][1]
+                self.assertIn("zero_declared_volume", side["conflicts"])
+                self.assertNotIn("zero_volume", side["conflicts"])
+                self.assertEqual(r["comparison"], "not_comparable")
+                if value is None:
+                    self.assertIn("missing_volume", side["unknown"])
+                    self.assertNotIn("volume_conflict", side["conflicts"])
+                else:
+                    self.assertIn("volume_conflict", side["conflicts"])
+                self.assertEqual(side["water"]["state"], state)
+                self.assertEqual(side["water"]["limit"], limit)
+                self.assertIsNone(side["intensity"]["value"])
+                self.assertIsNone(r["total_difference"]["value"])
+                self.assertEqual(r["batch_energy_difference"]["value"], "6.000017")
+                self.assertIn("zero_declared_volume", self.page)
+
+    def test_positive_declaration_cannot_replace_missing_record(self):
+        self.rows[-1].update(state="missing", value=None)
+        r = self.review()
+        self.assertEqual(r["comparison"], "insufficient_evidence")
+        self.assertEqual(r["sides"][1]["conflicts"], [])
+        self.assertIsNone(r["sides"][1]["intensity"]["value"])

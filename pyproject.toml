@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "actilca"
-version = "0.2.2"
+version = "0.2.3"
 description = "Local inspection and normalization of traceable research exchange records"
 requires-python = ">=3.11"
 dependencies = []

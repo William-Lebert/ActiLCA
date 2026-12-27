@@ -441,12 +441,15 @@ def water_side(c, rows, shared_sample):
         and Q(c["sample_min"]) > Q(c["window_min"])
     ):
         failed.append("late_sample")
+    declared = Q(c["net_m3"]) if c["net_m3"] is not None else None
+    if declared == 0 and v != 0:
+        failed.append("zero_declared_volume")
     if v is None:
         unknown.append("missing_volume")
     else:
         if v == 0:
             failed.append("zero_volume")
-        if c["net_m3"] is not None and v != Q(c["net_m3"]):
+        if declared is not None and v != declared:
             failed.append("volume_conflict")
     if e is None:
         unknown.append("missing_energy")
