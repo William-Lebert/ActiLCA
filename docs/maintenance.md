@@ -14,3 +14,13 @@ The 0.1 line preserves the original exchange and import contract. Reproduce shar
 保留 0.2.0 的中立输入、命令、七件输出和闭合公式。新增证据与身份检查，见[复核指南](review.md)。修复只影响 review、验包及验收工具。共享的 exchange/1 读写保持不变。0.3.0 暂缓。
 
 The patch retains exchange/1, report formats and arithmetic. See the [review guide](review.md) for the stricter checks on identity, evidence and package contents.
+
+### 0.2.2
+
+水处理核验保留每批电量差的精确值和状态，见 HTML 末尾的主张表。若原表净交付量为零且声明了另一数值，同时报告零分母和净量冲突。未提供净量仍按缺证处理。两个问题均可在 0.2.0 和 0.2.1 复现。公式、输入格式和七件输出结构不变。
+
+The HTML claim table now includes the exact batch electricity difference and its status. A zero recorded volume and a conflicting declared net volume produce both diagnostics. Missing volume remains distinct from zero. These fixes apply to reviews made with 0.2.0 and 0.2.1. Preserve the original report and rerun affected cases in a new directory.
+
+新增公开算例必须独立合成。实验数据、论文提取值、盲算文件及可反推原始数据的输出留在获准的本地空间。提交前逐项审核样例来源、提交范围和实际构建产物。
+
+Use independently constructed synthetic inputs for new public examples. Keep experimental records, literature extracts, blind tests and identifiable derivatives in authorized local storage. Review provenance, outgoing commits and built artifacts before sharing.

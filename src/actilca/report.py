@@ -385,6 +385,8 @@ def html(result):
             "<p>未使用 / Not used　" + esc([r["key"] for r in d["unselected"]]) + "</p>"
         )
     exact = [d["total_difference"], d["relative_change"], d["attribution_check"]]
+    if water:
+        exact.append(d["batch_energy_difference"])
     for s in d["sides"]:
         if "intensity" in s:
             exact.append(s["intensity"])

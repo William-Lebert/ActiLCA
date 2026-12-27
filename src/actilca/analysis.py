@@ -443,10 +443,11 @@ def water_side(c, rows, shared_sample):
         failed.append("late_sample")
     if v is None:
         unknown.append("missing_volume")
-    elif v == 0:
-        failed.append("zero_volume")
-    elif c["net_m3"] is not None and v != Q(c["net_m3"]):
-        failed.append("volume_conflict")
+    else:
+        if v == 0:
+            failed.append("zero_volume")
+        if c["net_m3"] is not None and v != Q(c["net_m3"]):
+            failed.append("volume_conflict")
     if e is None:
         unknown.append("missing_energy")
     if any(
