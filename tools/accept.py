@@ -409,7 +409,7 @@ def test(root, wheel, results):
             prefix + cmd, env=env, cwd=work, capture_output=True, check=False
         )
         results["commands"].append([cmd, response.returncode])
-        if os.getenv("GITHUB_ACTIONS") == "true":
+        if results.get("collection") or os.getenv("GITHUB_ACTIONS") == "true":
             results.setdefault("streams", []).append(
                 [
                     hashlib.sha256(b).hexdigest()
@@ -673,7 +673,7 @@ if __name__ == "__main__":
             flush=True,
         )
     finally:
-        if os.getenv("GITHUB_ACTIONS") == "true":
+        if results.get("collection") or os.getenv("GITHUB_ACTIONS") == "true":
             results["exit_codes"] = [code for _, code in results.pop("commands")]
         args.report.write_text(
             json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"

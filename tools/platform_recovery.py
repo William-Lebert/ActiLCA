@@ -117,6 +117,14 @@ def slow():
     from actilca import _process
     from actilca import cli as command
 
+    # A background runner can propagate its ignore-Ctrl+C bit to a new console.
+    # Enable normal foreground events in the disposable test console only.
+    if WIN:
+        need(ctypes.windll.kernel32.SetConsoleCtrlHandler(None, False), "console input")
+        need(
+            signal.getsignal(signal.SIGINT) == signal.default_int_handler,
+            "SIGINT handler",
+        )
     original = _process.capture
 
     def slowed(argv, folder, timeout, step):
@@ -212,6 +220,11 @@ def cancellation(label, rc, ledger):
             worker.send_signal(signal.SIGINT)
     stdout, stderr = worker.communicate(timeout=25)
     clock = time.monotonic()
+    receipt = json.loads(stdout) if stdout else {}
+    reasons = [item["code"] for item in receipt.get("issues", [])]
+    steps = [
+        (s.get("termination"), s.get("exit_code")) for s in receipt.get("steps", [])
+    ]
     while not all(map(gone, ids)) and time.monotonic() - clock < 5:
         time.sleep(0.025)
     elapsed = time.monotonic() - clock
@@ -220,7 +233,16 @@ def cancellation(label, rc, ledger):
         and elapsed <= 5
         and worker.returncode == rc
         and not (Path(label) / "run.json").exists(),
-        (label, worker.returncode, ids, elapsed, stdout[-380:], stderr[-240:]),
+        (
+            label,
+            worker.returncode,
+            ids,
+            elapsed,
+            clock - start,
+            reasons,
+            steps,
+            stderr[-420:],
+        ),
     )
     if rc == 1:
         need(
@@ -234,6 +256,9 @@ def cancellation(label, rc, ledger):
     ledger[label] = {
         "exit": rc,
         "pids": ids,
+        "worker_seconds": clock - start,
+        "reasons": reasons,
+        "steps": steps,
         "exited_within_s": elapsed,
         "neighbor": neighbor.returncode,
         "stdout": hashlib.sha256(stdout).hexdigest(),
