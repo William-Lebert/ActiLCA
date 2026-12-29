@@ -403,9 +403,15 @@ class Preparation(unittest.TestCase):
             except ProcessLookupError:
                 return
             # An orphaned zombie in a container can await reaping by PID 1.
-            stat = Path(f"/proc/{pid}/stat")
-            if stat.exists() and stat.read_text().split()[2] == "Z":
-                return
+            if sys.platform.startswith("linux"):
+                try:
+                    stat = Path(f"/proc/{pid}/stat").read_text()
+                except (FileNotFoundError, ProcessLookupError):
+                    # Reaped between kill(0) and read. Confirm with the next PID probe.
+                    pass
+                else:
+                    if stat.rsplit(")", 1)[1].split()[0] == "Z":
+                        return
             time.sleep(0.02)
         self.fail("Step left a running child")
 
