@@ -32,8 +32,8 @@ def cli(py, *args):
     return [py, "-I", "-m", "actilca", *args]
 
 
-def new(dest, req=REQ):
-    return ["run", req, "--config", CFG, "--output-dir", dest]
+def new(dest, req=REQ, config=CFG):
+    return ["run", req, "--config", config, "--output-dir", dest]
 
 
 def scientific():
@@ -274,7 +274,17 @@ def main(old):
         and not list(Path("limited").rglob("report.html")),
         "limited comparison",
     )
-    prior = run(0, *new("old"), python=old)
+    # A Windows venv contains its own launcher. Register each interpreter explicitly.
+    if not Path(old).samefile(sys.executable):
+        conflict = run(2, *new("wrong-interpreter"), python=old)
+        need(
+            not conflict["native_executed"]
+            and conflict["issues"][0]["code"] == "unregistered_interpreter",
+            "wrong interpreter",
+        )
+    previous_cfg = Path("previous.json")
+    previous_cfg.write_bytes(json.dumps({**load(CFG), "python": old}).encode())
+    prior = run(0, *new("old", config=previous_cfg), python=old)
     ref = load(N / "normal.json")
     Path("provider").rename("away")
     for folder, record, same, other in (
@@ -303,6 +313,28 @@ def main(old):
     need(
         not run(3, *new("missing"))["steps"] and not Path("missing").exists(), "missing"
     )
+    linked = Path("damaged/link")
+    linked.symlink_to("missing")
+    need(
+        run(1, "verify-run", "damaged")["issues"][0]["code"]
+        == "linked_or_special_member",
+        "linked member",
+    )
+    linked.unlink()
+    ledger["special_member"] = "rejected"
+    if WIN:
+        import msvcrt
+
+        locked = Path("locked.json")
+        shutil.copyfile(REQ, locked)
+        with locked.open("r+b") as handle:
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            try:
+                need(run(1, "inspect", locked)["status"] == "io_error", "file lock")
+            finally:
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        need(locked.read_bytes() == REQ.read_bytes(), "locked input modified")
+        ledger["file_lock"] = "rejected"
     Path("away").rename("provider")
     rebuilt = run(0, *new("restored"))
     need(
