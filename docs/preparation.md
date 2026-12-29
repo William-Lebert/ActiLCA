@@ -1,4 +1,4 @@
-# ActiLCA 0.3.0.dev6 · 本地双仓联调 / Local native calculation
+# ActiLCA 0.3.0 · 本地双仓联调 / Local native calculation
 
 **从 dev1 升级。** 在有效配置和已登记的合成输入下，`run` 现在会启动本地 PiezoLCA。只需准备时，请显式传入 `--prepare-only` 或 `prepare_only=True`。inspect、import 和 review 保持离线独立，均不查找提供方、网络或模型。
 

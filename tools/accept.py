@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WIN = os.name == "nt"
 MAC = sys.platform == "darwin"
-VERSION = "0.3.0.dev6"
+VERSION = "0.3.0"
 
 
 def sha(path):
