@@ -1,0 +1,49 @@
+{
+  "schema_version": "actilca.exchange/1",
+  "records": [
+    {
+      "study_id": "material-4",
+      "case_id": "A",
+      "record_id": "total",
+      "kind": "total",
+      "metric_id": "climate_change",
+      "parent_id": null,
+      "process_id": null,
+      "service_id": "material-4",
+      "fu_value": "1",
+      "fu_unit": "item",
+      "basis": "per_fu",
+      "boundary_id": "material-4-boundary",
+      "method_id": "synthetic-climate",
+      "method_version": "1",
+      "state": "exact",
+      "value": "4",
+      "limit": null,
+      "unit": "kg CO2e",
+      "evidence": "scenario",
+      "source_ref": "synthetic/material-4/A/separate-total"
+    },
+    {
+      "study_id": "material-4",
+      "case_id": "B",
+      "record_id": "total",
+      "kind": "total",
+      "metric_id": "climate_change",
+      "parent_id": null,
+      "process_id": null,
+      "service_id": "material-4",
+      "fu_value": "1",
+      "fu_unit": "item",
+      "basis": "per_fu",
+      "boundary_id": "material-4-boundary",
+      "method_id": "synthetic-climate",
+      "method_version": "1",
+      "state": "exact",
+      "value": "4",
+      "limit": null,
+      "unit": "kg CO2e",
+      "evidence": "scenario",
+      "source_ref": "synthetic/material-4/B/separate-total"
+    }
+  ]
+}

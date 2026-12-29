@@ -1,0 +1,68 @@
+{
+  "schema_version": "actilca.review-spec/1",
+  "input_sha256": "dad0cd959e2d6b5c75fc9e85e1f504a12b39779b1eff525773b9896bdeaa8974",
+  "scope": "scenario",
+  "study_id": "bracket",
+  "reference": "A",
+  "target": "B",
+  "profile": "impact_per_fu",
+  "metric_id": "climate_change",
+  "cases": {
+    "A": {
+      "total_id": "total",
+      "total_origin": "separate_report",
+      "source_ref": "synthetic/bracket/A/conditions",
+      "service": "one structural bracket",
+      "reference_flow": "bracket",
+      "quality": "1 kN, 10 years",
+      "boundary": "declared scenario stages",
+      "database": "synthetic",
+      "database_version": "1",
+      "system_model": "scenario",
+      "allocation": "mass",
+      "geography": "synthetic region",
+      "period": "synthetic period",
+      "coverage": "complete",
+      "processes": [
+        {
+          "id": "fabrication",
+          "name": "fabrication",
+          "stage": "production"
+        },
+        {
+          "id": "operation",
+          "name": "operation",
+          "stage": "use"
+        }
+      ]
+    },
+    "B": {
+      "total_id": "total",
+      "total_origin": "separate_report",
+      "source_ref": "synthetic/bracket/B/conditions",
+      "service": "one structural bracket",
+      "reference_flow": "bracket",
+      "quality": "1 kN, 10 years",
+      "boundary": "declared scenario stages",
+      "database": "synthetic",
+      "database_version": "1",
+      "system_model": "scenario",
+      "allocation": "mass",
+      "geography": "synthetic region",
+      "period": "synthetic period",
+      "coverage": "complete",
+      "processes": [
+        {
+          "id": "fabrication",
+          "name": "fabrication",
+          "stage": "production"
+        },
+        {
+          "id": "operation",
+          "name": "operation",
+          "stage": "use"
+        }
+      ]
+    }
+  }
+}

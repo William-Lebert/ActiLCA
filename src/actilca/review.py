@@ -65,7 +65,7 @@ def verify_package(folder, *, manifest_sha256):
             if manifest["artifacts"][f] != {"bytes": len(data), "sha256": digest(data)}:
                 return False
         return True
-    except (OSError, KeyError, TypeError, ValueError):
+    except (OSError, KeyError, TypeError, ValueError, RecursionError):
         return False
 
 
