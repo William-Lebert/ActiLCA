@@ -144,7 +144,7 @@ def verify(args, folder, report):
     report["test_names"] = sorted(x.split(" ... ")[0] for x in names)
     report["skips"] = [x for x in names if " ... skipped " in x]
     need(
-        len(names) >= 108 and len(names) == len(set(report["test_names"])),
+        len(names) == 114 and len(names) == len(set(report["test_names"])),
         "unit inventory",
     )
     root = folder / "provider"

@@ -315,13 +315,15 @@ def main(old):
     )
     linked = Path("damaged/link")
     linked.symlink_to("missing")
+    refusal = run(1, "verify-run", "damaged")
+    # Reparse points are identified before the regular file type check.
+    reason = "linked_member" if WIN else "linked_or_special_member"
     need(
-        run(1, "verify-run", "damaged")["issues"][0]["code"]
-        == "linked_or_special_member",
-        "linked member",
+        refusal["issues"][0]["code"] == reason and not refusal["native_executed"],
+        ("linked member", refusal["issues"]),
     )
     linked.unlink()
-    ledger["special_member"] = "rejected"
+    ledger["special_member"] = reason
     if WIN:
         import msvcrt
 
