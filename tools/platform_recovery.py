@@ -114,12 +114,13 @@ def scientific():
 
 def slow():
     """Exercise real cancellation and expiry without modifying the provider."""
+    from actilca import _process
     from actilca import cli as command
 
-    original = subprocess.Popen
+    original = _process.capture
 
-    def slowed(argv, *args, **kwargs):
-        if Path(kwargs["cwd"]).name == "inventory":
+    def slowed(argv, folder, timeout, step):
+        if folder.name == "inventory":
             argv = [
                 sys.executable,
                 "-I",
@@ -130,9 +131,10 @@ def slow():
                     "pathlib.Path('started').write_text(str(os.getpid())+' '+str(p.pid));time.sleep(20)"
                 ),
             ]
-        return original(argv, *args, **kwargs)
+        return original(argv, folder, timeout, step)
 
-    subprocess.Popen = slowed
+    # Keep the OS process launcher and all cleanup commands intact.
+    _process.capture = slowed
     del sys.argv[1]
     sys.exit(command.main())
 
