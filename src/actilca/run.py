@@ -1,4 +1,4 @@
-"""Bind a request to the approved synthetic inputs. No native computation yet."""
+"""Prepare approved synthetic inputs or run a verified local provider."""
 
 import os
 import re
@@ -6,6 +6,7 @@ import sys
 import uuid
 from pathlib import Path
 
+from . import _native
 from ._process import execute
 from .exchange import digest, encoded
 from .provider import PIN, Stopped, document, keys, receipt, registration, reject
@@ -93,12 +94,14 @@ def _snapshot(request, report):
     if batch.get("schema_version") != "piezolca.foreground-batch/2":
         raise Stopped("unsupported_manifest")
     # The native manifest has no study_id. A self-reported ID is not a binding.
-    # Stage one admits only the fixed A13 manifest, including its case hashes.
-    if report["manifest_sha256"] != A13:
+    fingerprint = report["manifest_sha256"]
+    if fingerprint == A13:
+        report["variant"] = "original"
+    elif fingerprint in _native.VARIANTS:
+        report["variant"] = _native.VARIANTS[fingerprint]
+    else:
         raise Stopped("unregistered_study_input")
-    (pair,) = batch["pairs"]
-    if selected["pair_id"] != pair["id"]:
-        raise Stopped("pair_mismatch")
+    pair = _native.select(batch, selected["pair_id"])
     report.update(pair_id=pair["id"], stage="cases", cases=[])
     files = {"request.json": raw, selected["manifest"]: data}
     for case in batch["cases"]:
@@ -109,9 +112,9 @@ def _snapshot(request, report):
         if actual != case["sha256"]:
             raise Stopped("case_digest_mismatch")
         files[path.relative_to(root).as_posix()] = blob
-    if len(files) != 4:
+    if len(files) != 2 + len(batch["cases"]):
         raise Stopped("ambiguous_snapshot")
-    return timeout, files
+    return timeout, files, selected["manifest"], batch
 
 
 def _destination(output, root):
@@ -174,22 +177,27 @@ def run_study(request, *, config, output_dir, prepare_only=False):
         if root is None:
             report.update(status=provider["status"], issues=provider["issues"])
             return report
-        timeout, files = _snapshot(Path(request), report)
+        timeout, files, manifest, batch = _snapshot(Path(request), report)
         report["stage"] = "operation"
         if type(prepare_only) is not bool:
             raise Stopped("invalid_mode")
-        if not prepare_only:
-            raise Stopped("native_execution_unavailable", "missing")
         report["stage"] = "output"
         dest = _destination(Path(output_dir), root)
         (dest / ".actilca-run").write_text(report["run_id"], encoding="ascii")
         partial = dest / ".incomplete"
         partial.mkdir()
         _prepare(partial, files, timeout, report)
+        result = None
+        state = "prepared"
+        if not prepare_only:
+            result = _native.calculate(
+                partial, config, root, manifest, batch, timeout, report
+            )
+            state = "native_verified"
         report["stage"] = "publish"
+        ready = {**report, "status": state, "stage": state, "scientific_result": result}
         partial.rename(dest / "evidence")
-        ready = {**report, "status": "prepared", "stage": "prepared"}
-        _publish(dest, "prepared.json", ready)
+        _publish(dest, "prepared.json" if prepare_only else "native.json", ready)
         return ready
     except (Stopped, OSError, KeyboardInterrupt) as exc:
         reject(report, exc)

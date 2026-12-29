@@ -127,7 +127,11 @@ def check(source, work, neutral):
 
     rejected([*cmd, first, "--prepare-only"], 1, "FileExistsError")
     blocked = work / "blocked"
-    rejected([*cmd, blocked], 3, "native_execution_unavailable")
+    rejected(
+        ["run", req, "--config", work / "absent", "--output-dir", blocked],
+        3,
+        "configuration_missing",
+    )
     rejected([*cmd, first / "nested", "--prepare-only"], 2, "cross_run_path")
     old = first / "evidence/source/request.json"
     rejected(

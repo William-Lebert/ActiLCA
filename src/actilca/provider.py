@@ -25,6 +25,7 @@ NATIVE = ("preflight-batch", "batch", "verify-batch --evidence", "verify-deliver
 EXIT = {
     "checked": 0,
     "prepared": 0,
+    "native_verified": 0,
     "io_error": 1,
     "invalid": 2,
     "missing": 3,
@@ -159,7 +160,7 @@ def _identity(config, report):
         entry=ENTRY.as_posix(),
         python_sha256=digest(py.read_bytes()),
         python_version=sys.version.split()[0],
-        available=["prepare"],
+        available=["prepare", *NATIVE],
         native_contract=list(NATIVE),
     )
     return root.resolve()
@@ -174,7 +175,7 @@ def registration(config):
         return reject(report, exc), None
     except (ValueError, RuntimeError):
         return reject(report, Stopped("invalid_local_path")), None
-    report.update(status="checked", unavailable=list(NATIVE))
+    report.update(status="checked", unavailable=[])
     return report, root
 
 

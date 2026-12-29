@@ -1,6 +1,6 @@
 # ActiLCA · 本地使用指南 / Local guide
 
-本地开发版，仅增加[输入准备 / Local input preparation](preparation.md)。Existing review works offline. Native calculation remains unavailable.
+[本地原生计算 / Local native runs](preparation.md) 仅支持登记的合成样例。离线复核可独立使用。The optional native path requires a pinned local PiezoLCA 2.7.0 copy. Use --prepare-only to stop before calculation.
 
 ## 从源码构建 / Build from a checkout
 
@@ -20,7 +20,7 @@ python3 -m pip wheel --no-build-isolation --no-deps --no-index -w dist .
 
 ~~~sh
 python3 -m venv .venv
-.venv/bin/python -I -m pip --isolated --disable-pip-version-check install --no-index --no-cache-dir dist/actilca-0.3.0.dev1-py3-none-any.whl
+.venv/bin/python -I -m pip --isolated --disable-pip-version-check install --no-index --no-cache-dir dist/actilca-0.3.0.dev2-py3-none-any.whl
 .venv/bin/python -I -m actilca inspect examples/valid/generic.csv
 .venv/bin/python -I -m actilca import examples/valid/water.json --output-dir run-001
 .venv/bin/python -I -m actilca inspect run-001/records.csv
@@ -72,7 +72,7 @@ Build from a clean source directory with the build tools above. Run tests with t
 
 ~~~sh
 python -m pip wheel --no-build-isolation --no-index -w dist .
-python -m pip install --no-index --force-reinstall dist/actilca-0.3.0.dev1-py3-none-any.whl
+python -m pip install --no-index --force-reinstall dist/actilca-0.3.0.dev2-py3-none-any.whl
 python -I -m unittest discover -s tests -v
 python -I -B -S research/baseline/recompute.py --out reference-run --compare
 ~~~

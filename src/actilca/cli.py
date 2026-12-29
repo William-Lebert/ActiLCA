@@ -28,7 +28,9 @@ def main():
         "--config", required=True, action="append"
     )
     run = sub.add_parser(
-        "run", allow_abbrev=False, help="Bind a paired-water request (preparation only)"
+        "run",
+        allow_abbrev=False,
+        help="Run local PiezoLCA for registered synthetic inputs, or use --prepare-only",
     )
     run.add_argument("request")
     run.add_argument("--config", required=True, action="append")

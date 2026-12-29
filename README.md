@@ -4,7 +4,7 @@
 
 ActiLCA is an offline tool for reviewing life cycle assessment (LCA) results in piezophotocatalytic water treatment. It checks process contributions, compares scenarios and calculates electricity use per cubic metre of treated water meeting a specified quality target.
 
-**v0.3.0.dev1** · [输入准备 / Local preparation](docs/preparation.md) · [v0.2.5 维护记录 / Maintenance](docs/maintenance.md) · [跨平台测试 / CI](https://github.com/William-Lebert/ActiLCA/actions/workflows/acceptance.yml)
+**v0.3.0.dev2** · [原生计算 / Native runs](docs/preparation.md) · [v0.2.5 维护记录 / Maintenance](docs/maintenance.md) · [跨平台测试 / CI](https://github.com/William-Lebert/ActiLCA/actions/workflows/acceptance.yml)
 
 ## 快速开始 / Quick start
 
@@ -31,6 +31,6 @@ In a partially observable virtual reactor, can one more water quality measuremen
 - [数据格式与示例 / Input formats and examples](docs/quick-start.md) · [复核指南 / Review guide](docs/review.md)
 - [验收流程 / Acceptance protocol](docs/acceptance.md) · [合成案例 / Synthetic cases](examples/review)
 
-ActiLCA 核验已导出的数据及比较条件，运行时无需大模型或外部 LCA 引擎。
+导入和复核可独立离线运行，无需大模型。开发版可选用本地 PiezoLCA v2.7.0 核验登记的合成配对。仅准备输入请使用 `--prepare-only`。
 
-ActiLCA reviews exported data and comparison criteria. It runs without a language model or an external LCA engine.
+Import and review work offline without a language model. This development build can also run registered synthetic pairs with a local PiezoLCA 2.7.0 copy. Use `--prepare-only` to skip computation.

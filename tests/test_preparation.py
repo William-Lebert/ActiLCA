@@ -94,13 +94,15 @@ class Preparation(unittest.TestCase):
     def test_D02_no_discovery_and_no_fallback(self):
         self.assertEqual(check_provider()["status"], "missing")
         ready = check_provider(self.cfg)
-        self.assertEqual(ready["available"], ["prepare"])
-        self.assertIn("batch", ready["unavailable"])
+        self.assertEqual(ready["available"], ["prepare", *provider.NATIVE])
+        self.assertEqual(ready["unavailable"], [])
+        self.assertFalse(ready["native_executed"])
         self.assertNotIn(str(self.root), json.dumps(ready))
         native = run_study(
-            self.request, config=self.cfg, output_dir=self.root / "blocked"
+            self.request, config=self.root / "absent", output_dir=self.root / "blocked"
         )
-        self.fail_code(native, "native_execution_unavailable")
+        self.fail_code(native, "configuration_missing")
+        self.assertEqual(native["status"], "missing")
         self.assertFalse((self.root / "blocked").exists())
         for key, wanted in [
             ("source_root", "entry_missing"),

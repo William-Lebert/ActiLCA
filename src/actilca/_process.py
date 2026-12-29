@@ -38,7 +38,7 @@ def _stop(process):
     return True
 
 
-def execute(argv, folder, timeout, step):
+def capture(argv, folder, timeout, step):
     """The caller supplies a built-in argv, never a field from a request."""
     step.update(
         started=datetime.now(UTC).isoformat(),
@@ -49,6 +49,8 @@ def execute(argv, folder, timeout, step):
     folder.mkdir()
     # This metadata stays with private diagnostics, never in the JSON response.
     (folder / "argv.json").write_bytes(encoded(argv))
+    step["argv_sha256"] = digest(encoded(argv))
+    (folder / "cwd.json").write_bytes(encoded(str(folder)))
     env = {k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ}
     env.update(
         HOME=str(folder),
@@ -72,6 +74,7 @@ def execute(argv, folder, timeout, step):
                 stderr=stderr,
                 start_new_session=os.name == "posix",
             )
+            step["pid"] = proc.pid
             try:
                 proc.wait(timeout=max(0, timeout - (time.monotonic() - start)))
                 step["termination"] = "exited"
@@ -96,6 +99,11 @@ def execute(argv, folder, timeout, step):
             step["stdout_sha256"] = digest(raw)
         if err.is_file():
             step["stderr_sha256"] = digest(err.read_bytes())
+    return raw
+
+
+def execute(argv, folder, timeout, step):
+    raw = capture(argv, folder, timeout, step)
     if step["exit_code"] != 0:
         raise Stopped("step_failed", "io_error")
     return document(raw, output=True)
