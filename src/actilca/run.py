@@ -8,6 +8,7 @@ from pathlib import Path
 
 from . import _native
 from ._process import execute
+from ._reconcile import reconcile
 from .exchange import digest, encoded
 from .provider import PIN, Stopped, document, keys, receipt, registration, reject
 
@@ -193,9 +194,12 @@ def run_study(request, *, config, output_dir, prepare_only=False):
             result = _native.calculate(
                 partial, config, root, manifest, batch, timeout, report
             )
+            comparison = reconcile(partial, manifest, batch, report)
             state = "native_verified"
         report["stage"] = "publish"
         ready = {**report, "status": state, "stage": state, "scientific_result": result}
+        if not prepare_only:
+            ready["water_comparison"] = comparison
         partial.rename(dest / "evidence")
         _publish(dest, "prepared.json" if prepare_only else "native.json", ready)
         return ready

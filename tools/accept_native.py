@@ -89,6 +89,35 @@ def check(root, work):
         log[label] = [result["status"], result["stage"], result["issues"]]
         require(result["status"] == status, (label, log[label]))
         if status == "native_verified":
+            decision = result["water_comparison"]
+            water = work / label / "evidence/water"
+            require(
+                decision["consistent"] and decision["run_id"] == result["run_id"], label
+            )
+            for name in ("origins", "calculation", "comparison"):
+                require(
+                    hashlib.sha256((water / (name + ".json")).read_bytes()).hexdigest()
+                    == decision[name + "_sha256"],
+                    label,
+                )
+            restricted = decision["local_status"] != "comparable"
+            for name in ("source.json", "review.json"):
+                require((water / name).is_file() != restricted, label)
+            expected = (
+                (None, None)
+                if restricted
+                else ("0.05", "-0.2")
+                if pair == "pair-1"
+                else ("-0.2", "-0.3")
+            )
+            require(
+                (
+                    decision["service_difference_kwh_per_m3"],
+                    decision["batch_difference_kwh"],
+                )
+                == expected,
+                label,
+            )
             require(
                 result["native_executed"]
                 and [step["exit_code"] for step in result["steps"]] == [0] * 7,
@@ -118,7 +147,8 @@ def check(root, work):
             require(reply["variant"] == kind and actual["id"] == pair, label)
             if kind == "criterion":
                 require(
-                    actual["status"] == "not_comparable"
+                    reply["water_comparison"]["local_status"] == "not_comparable"
+                    and actual["status"] == "not_comparable"
                     and actual[native.DIFFERENCE] is None
                     and actual["issues"]
                     == [

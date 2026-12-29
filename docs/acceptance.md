@@ -1,4 +1,4 @@
-# ActiLCA 0.3.0.dev2 acceptance
+# ActiLCA 0.3.0.dev3 acceptance
 
 [本地原生计算 / Local native runs](preparation.md) 仅支持登记的合成样例。离线复核可独立使用。The optional native path requires a pinned local PiezoLCA 2.7.0 copy. Use --prepare-only to stop before calculation.
 
@@ -11,15 +11,15 @@ Start with a clean Git checkout. Use Python 3.11 and setuptools on the build mac
 ~~~sh
 export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct -- src pyproject.toml)
 python -m pip wheel --no-build-isolation --no-index -w dist .
-python -I tools/accept.py dist/actilca-0.3.0.dev2-py3-none-any.whl --commit "$(git rev-parse HEAD)" --report acceptance.json
+python -I tools/accept.py dist/actilca-0.3.0.dev3-py3-none-any.whl --commit "$(git rev-parse HEAD)" --report acceptance.json
 ~~~
 
 On Windows use a fresh PowerShell window in the checkout. When using a portable interpreter substitute its full executable path for py -3.11.
 
 ~~~powershell
 $sha = git rev-parse HEAD
-Get-FileHash .\dist\actilca-0.3.0.dev2-py3-none-any.whl -Algorithm SHA256
-py -3.11 -I .\tools\accept.py .\dist\actilca-0.3.0.dev2-py3-none-any.whl --commit $sha --report acceptance.json
+Get-FileHash .\dist\actilca-0.3.0.dev3-py3-none-any.whl -Algorithm SHA256
+py -3.11 -I .\tools\accept.py .\dist\actilca-0.3.0.dev3-py3-none-any.whl --commit $sha --report acceptance.json
 if ($LASTEXITCODE -ne 0) { throw "Acceptance failed" }
 ~~~
 

@@ -1,4 +1,4 @@
-# ActiLCA 0.3.0.dev2 · 本地双仓联调 / Local native calculation
+# ActiLCA 0.3.0.dev3 · 本地双仓联调 / Local native calculation
 
 **从 dev1 升级。** 在有效配置和已登记的合成输入下，`run` 现在会启动本地 PiezoLCA。只需准备时，请显式传入 `--prepare-only` 或 `prepare_only=True`。inspect、import 和 review 保持离线独立，均不查找提供方、网络或模型。
 
@@ -96,8 +96,8 @@ from actilca import run_study
 
 receipt = run_study("inputs/request.json", config="local.json", output_dir="native-C")
 if receipt["status"] == "native_verified":
-    pair = receipt["scientific_result"]["pair"]
-    print(pair["status"], pair["ppc_minus_pc_kwh_per_m3"], pair["issues"])
+    c = receipt["water_comparison"]
+    print(c["local_status"], c["service_difference_kwh_per_m3"], c["batch_difference_kwh"], c["issues"])
 else:
     print(receipt["stage"], receipt["issues"])
 ~~~
@@ -114,9 +114,32 @@ Use a trusted read-only provider directory. The adapter checks the pinned interp
 | evidence 下各步骤 / step folders | argv.json、cwd.json、stdout.bin、stderr.bin 是执行当时的本地记录，含临时路径。Private launch paths reflect the staging directory before it was renamed. Never publish raw logs. |
 | failure.json | 首次错误与最后完成步。Use a new directory after correcting the problem. Native code 2 may carry case diagnostics. Partial batch failure is an execution error (ActiLCA 1). |
 
-合成案例的 `operating_difference_evaluated` 只表示单位合格水的运行用电差。`not_comparable` 或 `not_evaluated` 时差值留空。退出 0 不代表实测节能、完成 LCIA 或通过科学审查。现阶段未实现通用原量映射或完整运行包复读。
+合成案例的 `operating_difference_evaluated` 只表示单位合格水的运行用电差。`not_comparable` 或 `not_evaluated` 时差值留空。退出 0 不代表实测节能、完成 LCIA 或通过科学审查。完整运行包复读尚未开放。
 
-A zero exit can include an incomparable result. Preserve the native issues and null difference. Files marked review_required remain pending. Neither measured savings nor environmental ranking is authorized. General mapping, independent recalculation and full run-package verification are outside this stage.
+A zero exit can include an incomparable result. Preserve the native issues and null difference. Files marked review_required remain pending. Neither measured savings nor environmental ranking is authorized. Full run-package verification is still pending.
+
+### 复算与对账 / Recalculation and reconciliation
+
+dev3 保留 `scientific_result` 的原生记录。用户判读以成功回执中的 `water_comparison` 为准。原量从受控 A13 输入的按批电表和终端净交付提取，须覆盖处理与分离并追溯到合格终端样。清单中的每功能单位电量禁止再次除以水量。每对均按目标减参照计算。
+
+Use `water_comparison` on a successful receipt for the reconciled decision. `scientific_result` retains the original provider result. Only registered synthetic A13 pairs are supported, with one batch, one attempt and one terminal delivery per side. Coverage includes treatment and separation. The calculator receives the newly constructed exchange and declaration only.
+
+| evidence/water | 内容 / Meaning |
+|---|---|
+| origins.json | 四项原量、来源指针、终端样、计量覆盖与未覆盖范围。Raw quantities, file digests, sample and scope checks. |
+| calculation.json | 独立核算的内部记录。Internal arithmetic and condition checks. A batch difference retained for diagnosis does not override a restricted comparison. |
+| comparison.json | 核算摘要、原生原文、误差和方向。Reconciliation checks and the final pair-level decision. |
+| source.json, review.json | 仅在可比且一致时写出。Only for comparable, reconciled inputs. |
+
+服务与按批差值是十进制或分数字符串。门槛冲突等限制下两项均为 null。核验冲突退出 1，保留失败证据，不发布本轮有效比较。没有执行 LCIA、实测节电判定或环境排名。原生计算程序不会被导入本地复核器。
+
+Differences are decimal or fraction strings, target minus reference. A valid restriction yields two null differences. Inconsistent evidence stops the operation. For floating-point derived values use absolute tolerance 1e-12 and relative tolerance 1e-9, taking the larger bound. Also check the service-difference sign with a 1e-12 kWh/m³ zero band. These tolerances do not apply to water quality thresholds.
+
+如需脱离提供方复核，复制可比运行的两个中立文件至新目录，执行下列命令。中立报告只复核声明与算术，原生身份与限制以原运行记录为准。To recompute offline, copy the two neutral files to a separate directory. A detached report cannot establish provider identity or relax the source restrictions.
+
+~~~sh
+python -m actilca review neutral/source.json --spec neutral/review.json --output-dir offline-review
+~~~
 
 ## 4　准备模式回归 / Preparation regression
 
