@@ -7,7 +7,7 @@ from pathlib import Path
 
 from . import __version__
 from .analysis import analyze
-from .exchange import digest, encoded
+from .exchange import digest, encoded, guard_output
 from .records import Invalid, parse
 from .report import render
 from .spec import bind
@@ -69,9 +69,7 @@ def verify_package(folder, *, manifest_sha256):
         return False
 
 
-def publish(result, dest):
-    if os.path.lexists(dest):
-        raise FileExistsError
+def artifacts(result):
     files = {"result.json": encoded(result), **render(result)}
     manifest = {
         k: result[k]
@@ -88,6 +86,14 @@ def publish(result, dest):
         artifacts={k: {"bytes": len(v), "sha256": digest(v)} for k, v in files.items()},
     )
     files["manifest.json"] = encoded(manifest)
+    return files
+
+
+def publish(result, dest):
+    if os.path.lexists(dest):
+        raise FileExistsError
+    guard_output(dest)
+    files = artifacts(result)
     hashes = {k: digest(v) for k, v in files.items()}
     with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".actilca-review-") as tmp:
         for name, data in files.items():
@@ -98,6 +104,24 @@ def publish(result, dest):
             raise FileExistsError
         Path(tmp).rename(dest)
     return hashes
+
+
+def compute(declaration, rows, trace, counts, input_sha256, spec_sha256):
+    result = analyze(declaration, rows, trace)
+    result.update(
+        schema_version="actilca.review-result/1",
+        software_version=__version__,
+        input_sha256=input_sha256,
+        spec_sha256=spec_sha256,
+        rules=RULES,
+        counts=counts,
+        declaration=declaration,
+        limitations=LIMITS,
+        lcia="NOT_RUN",
+        native_verification="NOT_RUN",
+        third_party="NOT_RUN",
+    )
+    return result
 
 
 def review_file(source, *, spec, output_dir):
@@ -120,19 +144,13 @@ def review_file(source, *, spec, output_dir):
         receipt["spec_sha256"] = digest(spec_bytes)
         declaration = bind(spec_bytes, receipt["input_sha256"], rows)
         at = "review"
-        result = analyze(declaration, rows, trace)
-        result.update(
-            schema_version="actilca.review-result/1",
-            software_version=__version__,
-            input_sha256=receipt["input_sha256"],
-            spec_sha256=receipt["spec_sha256"],
-            rules=RULES,
-            counts=counts,
-            declaration=declaration,
-            limitations=LIMITS,
-            lcia="NOT_RUN",
-            native_verification="NOT_RUN",
-            third_party="NOT_RUN",
+        result = compute(
+            declaration,
+            rows,
+            trace,
+            counts,
+            receipt["input_sha256"],
+            receipt["spec_sha256"],
         )
         at = "output"
         hashes = publish(result, Path(output_dir))

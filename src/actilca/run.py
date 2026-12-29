@@ -4,12 +4,12 @@ import os
 import re
 import sys
 import uuid
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from . import _native
 from ._process import execute
 from ._reconcile import reconcile
-from .exchange import digest, encoded
+from .exchange import digest, encoded, inside_result
 from .provider import PIN, Stopped, document, keys, receipt, registration, reject
 
 A13 = "2a86776c6f96304877cfff41169ad66b675a40a30fa96b82d5745fda35c3e95d"
@@ -24,20 +24,8 @@ MAX_TIMEOUT = 86400
 
 
 def _outside_runs(folder):
-    for parent in (folder, *folder.parents):
-        # Nested output would invalidate a previously sealed review or import.
-        if (
-            (parent / "manifest.json").exists()
-            and (parent / "result.json").exists()
-            or (parent / "receipt.json").exists()
-            and (parent / "records.json").exists()
-        ):
-            raise Stopped("cross_run_path")
-        if any(
-            (parent / name).exists()
-            for name in (".actilca-run", "prepared.json", "failure.json", "run.json")
-        ):
-            raise Stopped("cross_run_path")
+    if inside_result(folder):
+        raise Stopped("cross_run_path")
 
 
 def _relative(root, reference):
@@ -69,7 +57,14 @@ def _snapshot(request, report):
         raise Stopped("invalid_request_path")
     root = request.parent.resolve()
     _outside_runs(root)
-    raw = request.read_bytes()
+    return inputs(
+        request.read_bytes(), lambda name: _relative(root, name).read_bytes(), report
+    )
+
+
+def inputs(raw, load, report):
+    """Bind the same input bytes for live runs and for read-only verification."""
+    report["stage"] = "request"
     report["request_sha256"] = digest(raw)
     obj = document(raw)
     keys(obj, [*REQUEST, "input", "timeout_s"])
@@ -86,8 +81,22 @@ def _snapshot(request, report):
     ):
         raise Stopped("invalid_manifest_digest")
     report.update(study_id=obj["study_id"], stage="manifest")
-    manifest = _relative(root, selected["manifest"])
-    data = manifest.read_bytes()
+    name = selected["manifest"]
+    if (
+        not isinstance(name, str)
+        or not name
+        or any(
+            part in ("", ".", "..")
+            or ":" in part
+            or "\\" in part
+            or not part.isprintable()
+            or part.endswith((" ", "."))
+            for part in name.split("/")
+        )
+    ):
+        raise Stopped("invalid_reference")
+    manifest = PurePosixPath(name)
+    data = load(name)
     report["manifest_sha256"] = digest(data)
     if report["manifest_sha256"] != selected["sha256"]:
         raise Stopped("manifest_digest_mismatch")
@@ -106,13 +115,13 @@ def _snapshot(request, report):
     report.update(pair_id=pair["id"], stage="cases", cases=[])
     files = {"request.json": raw, selected["manifest"]: data}
     for case in batch["cases"]:
-        path = _relative(manifest.parent, case["input"])
-        blob = path.read_bytes()
+        path = manifest.parent / case["input"]
+        blob = load(path.as_posix())
         actual = digest(blob)
         report["cases"].append({"id": case["id"], "sha256": actual})
         if actual != case["sha256"]:
             raise Stopped("case_digest_mismatch")
-        files[path.relative_to(root).as_posix()] = blob
+        files[path.as_posix()] = blob
     if len(files) != 2 + len(batch["cases"]):
         raise Stopped("ambiguous_snapshot")
     return timeout, files, selected["manifest"], batch
@@ -161,7 +170,15 @@ def _publish(folder, name, data):
     temp.rename(folder / name)
 
 
-def run_study(request, *, config, output_dir, prepare_only=False):
+def run_study(
+    request,
+    *,
+    config,
+    output_dir,
+    prepare_only=False,
+    parent_run=None,
+    parent_sha256=None,
+):
     """Return an operation receipt. Preparation must be explicitly requested."""
     report = receipt("run")
     report.update(
@@ -173,6 +190,17 @@ def run_study(request, *, config, output_dir, prepare_only=False):
     )
     dest = None
     try:
+        from .bundle import parent_record, seal
+
+        report["stage"] = "parent"
+        if (parent_run is None) != (parent_sha256 is None) or (
+            prepare_only and parent_run is not None
+        ):
+            raise Stopped("invalid_parent_options")
+        parent = (
+            parent_record(parent_run, parent_sha256) if parent_run is not None else None
+        )
+        report["stage"] = "provider"
         provider, root = registration(config)
         report["provider"] = provider
         if root is None:
@@ -201,6 +229,22 @@ def run_study(request, *, config, output_dir, prepare_only=False):
         if not prepare_only:
             ready["water_comparison"] = comparison
         partial.rename(dest / "evidence")
+        if not prepare_only:
+            report["stage"] = "seal_run"
+            try:
+                ready = seal(dest, ready, parent)
+            except (
+                KeyError,
+                TypeError,
+                ValueError,
+                ArithmeticError,
+                IndexError,
+                AttributeError,
+                StopIteration,
+                RecursionError,
+            ) as exc:
+                raise Stopped("invalid_run_evidence", "io_error") from exc
+        report["stage"] = "publish"
         _publish(dest, "prepared.json" if prepare_only else "native.json", ready)
         return ready
     except (Stopped, OSError, KeyboardInterrupt) as exc:

@@ -1,7 +1,7 @@
 import argparse
 import json
 
-from . import __version__, import_file, inspect_file, review_file
+from . import __version__, import_file, inspect_file, review_file, verify_run
 from .provider import EXIT, check_provider
 from .run import run_study
 
@@ -40,7 +40,32 @@ def main():
         action="store_true",
         help="Check and seal inputs without native calculation",
     )
+    run.add_argument(
+        "--parent-run",
+        action="append",
+        help="Explicit, separately checked parent directory",
+    )
+    run.add_argument(
+        "--parent-sha256",
+        action="append",
+        help="Independently retained parent run digest",
+    )
+    verify = sub.add_parser(
+        "verify-run",
+        allow_abbrev=False,
+        help="Reconstruct stored evidence offline. No new native execution.",
+    )
+    verify.add_argument("folder")
+    verify.add_argument(
+        "--expected-sha256", action="append", help="Independently retained root digest"
+    )
     args = parser.parse_args()
+    for opt in ("expected_sha256", "parent_run", "parent_sha256"):
+        value = getattr(args, opt, None)
+        if value is not None:
+            if len(value) != 1:
+                parser.error("Repeated option")
+            setattr(args, opt, value[0])
     if args.action in ("provider", "run"):
         if len(args.config) != 1:
             parser.error("Specify exactly one --config.")
@@ -55,7 +80,11 @@ def main():
                 config=args.config[0],
                 output_dir=args.output_dir[0],
                 prepare_only=args.prepare_only,
+                parent_run=args.parent_run,
+                parent_sha256=args.parent_sha256,
             )
+        elif args.action == "verify-run":
+            result = verify_run(args.folder, expected_sha256=args.expected_sha256)
         elif args.action == "review":
             result = review_file(args.file, spec=args.spec, output_dir=args.output_dir)
         elif args.action == "inspect":
@@ -68,6 +97,7 @@ def main():
     return {
         **EXIT,
         "reviewed": 0,
+        "verified": 0,
         "internal_error": 1,
         "valid": 0,
         "imported": 0,

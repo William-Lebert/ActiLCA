@@ -22,7 +22,38 @@ def encoded(obj):
     return (json.dumps(obj, ensure_ascii=False, indent=2) + "\n").encode()
 
 
+def inside_result(folder):
+    for parent in (folder, *folder.parents):
+        # Nested output would invalidate a previously sealed review or import.
+        if (
+            (parent / "manifest.json").exists()
+            and (parent / "result.json").exists()
+            or (parent / "receipt.json").exists()
+            and (parent / "records.json").exists()
+        ):
+            return True
+        if any(
+            (parent / name).exists()
+            for name in (
+                ".actilca-run",
+                "prepared.json",
+                "failure.json",
+                "run.json",
+                "native.json",
+                "share-manifest.json",
+            )
+        ):
+            return True
+    return False
+
+
+def guard_output(dest):
+    if inside_result(dest.parent.resolve()):
+        raise OSError("Protected result directory")
+
+
 def publish(dest, rows, receipt):
+    guard_output(dest)
     if os.path.lexists(dest):
         raise FileExistsError(dest)
     buffer = io.StringIO(newline="")

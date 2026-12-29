@@ -346,20 +346,7 @@ def calculate(work, config, root, relative, batch, timeout, report):
             )
         report["native_files"] = files
         report["delivery_manifests"] = deliveries
-        ids = [selected[s] for s in ("pc", "ppc")]
-        return {
-            "origin": "piezolca.foreground-batch-result/2",
-            "lcia_status": result["lcia_status"],
-            "pair": pairs[selected["id"]],
-            "unit": "kWh/m3",
-            "delivery_status": "review_required",
-            "shared_case_ids": [
-                cid
-                for cid in ids
-                if sum(cid in (p["pc"], p["ppc"]) for p in batch["pairs"]) > 1
-            ],
-            "routes": {cid: cases[cid]["route"] for cid in ids},
-        }
+        return scientific_result(batch, selected, cases, pairs)
     except (
         KeyError,
         TypeError,
@@ -370,3 +357,20 @@ def calculate(work, config, root, relative, batch, timeout, report):
         RecursionError,
     ) as exc:
         raise Stopped("native_protocol", "io_error") from exc
+
+
+def scientific_result(batch, selected, cases, pairs):
+    ids = [selected[s] for s in ("pc", "ppc")]
+    return {
+        "origin": "piezolca.foreground-batch-result/2",
+        "lcia_status": "NOT_RUN",
+        "pair": pairs[selected["id"]],
+        "unit": "kWh/m3",
+        "delivery_status": "review_required",
+        "shared_case_ids": [
+            cid
+            for cid in ids
+            if sum(cid in (p["pc"], p["ppc"]) for p in batch["pairs"]) > 1
+        ],
+        "routes": {cid: cases[cid]["route"] for cid in ids},
+    }

@@ -307,22 +307,31 @@ def read_verified(root, name, hashes):
     return json.loads(data, parse_float=Decimal, object_pairs_hook=unique)
 
 
-def save(path, content):
+def save(put, name, content):
     raw = (
         json.dumps(content, ensure_ascii=False, indent=2, default=str, allow_nan=False)
         + "\n"
     ).encode()
-    with path.open("xb") as f:
-        f.write(raw)
+    put(name, raw)
     return digest(raw)
 
 
 def reconcile(work, manifest, batch, report):
     """Preserve provenance and diagnostics separately from the original native receipt."""
+    folder = work / "water"
+    folder.mkdir()
+
+    def put(name, blob):
+        with (folder / name).open("xb") as f:
+            f.write(blob)
+
+    return rebuild(work, manifest, batch, report, put)
+
+
+def rebuild(work, manifest, batch, report, put):
+    """Compute from sealed sources first, then reconcile with historical evidence."""
     report["stage"] = "water_mapping"
     try:
-        folder = work / "water"
-        folder.mkdir()
         selected = next(p for p in batch["pairs"] if p["id"] == report["pair_id"])
         inputs = {
             c["id"]: (Path(manifest).parent / c["input"]).as_posix()
@@ -342,7 +351,7 @@ def reconcile(work, manifest, batch, report):
         )
         for row in audit["records"]:
             row["sha256"] = audit["sources"][row["from_file"]]
-        mapped = save(folder / "origins.json", audit)
+        mapped = save(put, "origins.json", audit)
         if source is None:
             raise Stopped("unsupported_water_scope", "missing")
         report["stage"] = "independent_calculation"
@@ -352,7 +361,7 @@ def reconcile(work, manifest, batch, report):
             input_sha256=digest(source),
             spec_sha256=digest(spec),
         )
-        seal = save(folder / "calculation.json", local)
+        seal = save(put, "calculation.json", local)
         report["stage"] = "reconciliation"
         output = work / "batch-output"
         hashes = report["native_files"]
@@ -426,15 +435,15 @@ def reconcile(work, manifest, batch, report):
             "lcia_status": "NOT_RUN",
         }
         checksum = save(
-            folder / "comparison.json",
+            put,
+            "comparison.json",
             dict(**decision, checks=checks, conflicts=failures),
         )
         if failures:
             raise Stopped("water_reconciliation_failed", "io_error")
         if available:
             for name, blob in (("source.json", source), ("review.json", spec)):
-                with (folder / name).open("xb") as f:
-                    f.write(blob)
+                put(name, blob)
         return dict(**decision, comparison_sha256=checksum)
     except (
         KeyError,

@@ -1,4 +1,4 @@
-# ActiLCA 0.3.0.dev3 acceptance
+# ActiLCA 0.3.0.dev4 acceptance
 
 [本地原生计算 / Local native runs](preparation.md) 仅支持登记的合成样例。离线复核可独立使用。The optional native path requires a pinned local PiezoLCA 2.7.0 copy. Use --prepare-only to stop before calculation.
 
@@ -11,15 +11,15 @@ Start with a clean Git checkout. Use Python 3.11 and setuptools on the build mac
 ~~~sh
 export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct -- src pyproject.toml)
 python -m pip wheel --no-build-isolation --no-index -w dist .
-python -I tools/accept.py dist/actilca-0.3.0.dev3-py3-none-any.whl --commit "$(git rev-parse HEAD)" --report acceptance.json
+python -I tools/accept.py dist/actilca-0.3.0.dev4-py3-none-any.whl --commit "$(git rev-parse HEAD)" --report acceptance.json
 ~~~
 
 On Windows use a fresh PowerShell window in the checkout. When using a portable interpreter substitute its full executable path for py -3.11.
 
 ~~~powershell
 $sha = git rev-parse HEAD
-Get-FileHash .\dist\actilca-0.3.0.dev3-py3-none-any.whl -Algorithm SHA256
-py -3.11 -I .\tools\accept.py .\dist\actilca-0.3.0.dev3-py3-none-any.whl --commit $sha --report acceptance.json
+Get-FileHash .\dist\actilca-0.3.0.dev4-py3-none-any.whl -Algorithm SHA256
+py -3.11 -I .\tools\accept.py .\dist\actilca-0.3.0.dev4-py3-none-any.whl --commit $sha --report acceptance.json
 if ($LASTEXITCODE -ne 0) { throw "Acceptance failed" }
 ~~~
 
@@ -44,3 +44,7 @@ Run tools/accept.py as above. The wheel receiver runs all 17 synthetic review ca
 The runtime section records the receiving interpreter, prefix, installed package, metadata, CLI path and CLI, module and API versions before running cases. If they disagree, use a fresh environment with the intended wheel. Keep the prior environment intact. Compare scientific fields across versions and all artifact bytes within a version. A passing software run cannot certify actual research data or independent review.
 
 验收前核对接收端解释器、安装目录、包元数据、命令行、模块、API 及回执版本。混用环境时换空目录安装同一候选。跨版逐项对照科学语义，同版对照文件摘要。实数试点及第二人独立复核需另行记录。
+
+## Run packages
+
+Use the [offline check and rerun card](run-package.md) with a fresh synthetic run. Keep the receipt outside the package. Check both comparable and restricted cases. Unit tests alone do not prove provider execution or offline isolation.

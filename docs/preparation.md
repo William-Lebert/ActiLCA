@@ -1,4 +1,4 @@
-# ActiLCA 0.3.0.dev3 · 本地双仓联调 / Local native calculation
+# ActiLCA 0.3.0.dev4 · 本地双仓联调 / Local native calculation
 
 **从 dev1 升级。** 在有效配置和已登记的合成输入下，`run` 现在会启动本地 PiezoLCA。只需准备时，请显式传入 `--prepare-only` 或 `prepare_only=True`。inspect、import 和 review 保持离线独立，均不查找提供方、网络或模型。
 
@@ -114,9 +114,9 @@ Use a trusted read-only provider directory. The adapter checks the pinned interp
 | evidence 下各步骤 / step folders | argv.json、cwd.json、stdout.bin、stderr.bin 是执行当时的本地记录，含临时路径。Private launch paths reflect the staging directory before it was renamed. Never publish raw logs. |
 | failure.json | 首次错误与最后完成步。Use a new directory after correcting the problem. Native code 2 may carry case diagnostics. Partial batch failure is an execution error (ActiLCA 1). |
 
-合成案例的 `operating_difference_evaluated` 只表示单位合格水的运行用电差。`not_comparable` 或 `not_evaluated` 时差值留空。退出 0 不代表实测节能、完成 LCIA 或通过科学审查。完整运行包复读尚未开放。
+合成案例的 `operating_difference_evaluated` 只表示单位合格水的运行用电差。`not_comparable` 或 `not_evaluated` 时差值留空。退出 0 不代表实测节能、完成 LCIA 或通过科学审查。dev4 的完整运行包见[离线复读](run-package.md)。
 
-A zero exit can include an incomparable result. Preserve the native issues and null difference. Files marked review_required remain pending. Neither measured savings nor environmental ranking is authorized. Full run-package verification is still pending.
+A zero exit can include an incomparable result. Preserve the native issues and null difference. Files marked review_required remain pending. Neither measured savings nor environmental ranking is authorized. See [offline verification](run-package.md) for dev4.
 
 ### 复算与对账 / Recalculation and reconciliation
 
