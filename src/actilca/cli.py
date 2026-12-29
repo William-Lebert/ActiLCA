@@ -2,6 +2,8 @@ import argparse
 import json
 
 from . import __version__, import_file, inspect_file, review_file
+from .provider import EXIT, check_provider
+from .run import run_study
 
 
 def main():
@@ -20,9 +22,39 @@ def main():
     review.add_argument("file")
     review.add_argument("--spec", required=True)
     review.add_argument("--output-dir", required=True)
+    provider = sub.add_parser("provider", help="Check one registered local program")
+    check = provider.add_subparsers(dest="provider_action", required=True)
+    check.add_parser("check", allow_abbrev=False).add_argument(
+        "--config", required=True, action="append"
+    )
+    run = sub.add_parser(
+        "run", allow_abbrev=False, help="Bind a paired-water request (preparation only)"
+    )
+    run.add_argument("request")
+    run.add_argument("--config", required=True, action="append")
+    run.add_argument("--output-dir", required=True, action="append")
+    run.add_argument(
+        "--prepare-only",
+        action="store_true",
+        help="Check and seal inputs without native calculation",
+    )
     args = parser.parse_args()
+    if args.action in ("provider", "run"):
+        if len(args.config) != 1:
+            parser.error("Specify exactly one --config.")
+        if args.action == "run" and len(args.output_dir) != 1:
+            parser.error("Specify exactly one --output-dir.")
     try:
-        if args.action == "review":
+        if args.action == "provider":
+            result = check_provider(args.config[0])
+        elif args.action == "run":
+            result = run_study(
+                args.request,
+                config=args.config[0],
+                output_dir=args.output_dir[0],
+                prepare_only=args.prepare_only,
+            )
+        elif args.action == "review":
             result = review_file(args.file, spec=args.spec, output_dir=args.output_dir)
         elif args.action == "inspect":
             result = inspect_file(args.file)
@@ -32,6 +64,7 @@ def main():
     except KeyboardInterrupt:
         return 130
     return {
+        **EXIT,
         "reviewed": 0,
         "internal_error": 1,
         "valid": 0,

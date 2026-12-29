@@ -1,4 +1,6 @@
-# ActiLCA 0.2.5 acceptance
+# ActiLCA 0.3.0.dev1 acceptance
+
+本地开发版，仅增加[输入准备 / Local input preparation](preparation.md)。Existing review works offline. Native calculation remains unavailable.
 
 The candidate implements AL-0.2/1.0.0 with AL-0.1/1.1.0 regression coverage. No provider, solver, model server or network setup is needed to use it. A passed import certifies format and internal record consistency only. The optional research fixtures have no runtime dependency on the package.
 
@@ -9,15 +11,15 @@ Start with a clean Git checkout. Use Python 3.11 and setuptools on the build mac
 ~~~sh
 export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct -- src pyproject.toml)
 python -m pip wheel --no-build-isolation --no-index -w dist .
-python -I tools/accept.py dist/actilca-0.2.5-py3-none-any.whl --commit "$(git rev-parse HEAD)" --report acceptance.json
+python -I tools/accept.py dist/actilca-0.3.0.dev1-py3-none-any.whl --commit "$(git rev-parse HEAD)" --report acceptance.json
 ~~~
 
 On Windows use a fresh PowerShell window in the checkout. When using a portable interpreter substitute its full executable path for py -3.11.
 
 ~~~powershell
 $sha = git rev-parse HEAD
-Get-FileHash .\dist\actilca-0.2.5-py3-none-any.whl -Algorithm SHA256
-py -3.11 -I .\tools\accept.py .\dist\actilca-0.2.5-py3-none-any.whl --commit $sha --report acceptance.json
+Get-FileHash .\dist\actilca-0.3.0.dev1-py3-none-any.whl -Algorithm SHA256
+py -3.11 -I .\tools\accept.py .\dist\actilca-0.3.0.dev1-py3-none-any.whl --commit $sha --report acceptance.json
 if ($LASTEXITCODE -ne 0) { throw "Acceptance failed" }
 ~~~
 

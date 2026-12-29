@@ -1,0 +1,206 @@
+"""Bind a request to the approved synthetic inputs. No native computation yet."""
+
+import os
+import re
+import sys
+import uuid
+from pathlib import Path
+
+from ._process import execute
+from .exchange import digest, encoded
+from .provider import PIN, Stopped, document, keys, receipt, registration, reject
+
+A13 = "2a86776c6f96304877cfff41169ad66b675a40a30fa96b82d5745fda35c3e95d"
+REQUEST = {
+    "schema_version": "actilca.run-request/1",
+    "study_id": "A13",
+    "provider_ref": PIN["provider_ref"],
+    "operation": "paired_water",
+    "profile": "qualified_water",
+}
+MAX_TIMEOUT = 86400
+
+
+def _outside_runs(folder):
+    for parent in (folder, *folder.parents):
+        # Nested output would invalidate a previously sealed review or import.
+        if (
+            (parent / "manifest.json").exists()
+            and (parent / "result.json").exists()
+            or (parent / "receipt.json").exists()
+            and (parent / "records.json").exists()
+        ):
+            raise Stopped("cross_run_path")
+        if any(
+            (parent / name).exists()
+            for name in (".actilca-run", "prepared.json", "failure.json", "run.json")
+        ):
+            raise Stopped("cross_run_path")
+
+
+def _relative(root, reference):
+    # Portable relative names only. Block links even when they point back inside.
+    if not isinstance(reference, str) or not reference:
+        raise Stopped("invalid_reference")
+    path = root
+    for part in reference.split("/"):
+        if (
+            part in ("", ".", "..")
+            or not part.isprintable()
+            or ":" in part
+            or "\\" in part
+            or part.endswith((" ", "."))
+        ):
+            raise Stopped("invalid_reference")
+        path = path / part
+        if path.is_symlink():
+            raise Stopped("linked_input")
+    if not path.resolve().is_relative_to(root) or not path.is_file():
+        raise Stopped("invalid_reference")
+    _outside_runs(path.parent)
+    return path
+
+
+def _snapshot(request, report):
+    report["stage"] = "request"
+    if request.is_symlink() or not request.is_file():
+        raise Stopped("invalid_request_path")
+    root = request.parent.resolve()
+    _outside_runs(root)
+    raw = request.read_bytes()
+    report["request_sha256"] = digest(raw)
+    obj = document(raw)
+    keys(obj, [*REQUEST, "input", "timeout_s"])
+    for key, expected in REQUEST.items():
+        if obj[key] != expected:
+            raise Stopped(key + "_mismatch")
+    timeout = obj["timeout_s"]
+    if type(timeout) is not int or not 1 <= timeout <= MAX_TIMEOUT:
+        raise Stopped("invalid_timeout")
+    selected = obj["input"]
+    keys(selected, ["manifest", "sha256", "pair_id"])
+    if not isinstance(selected["sha256"], str) or not re.fullmatch(
+        "[a-f0-9]{64}", selected["sha256"]
+    ):
+        raise Stopped("invalid_manifest_digest")
+    report.update(study_id=obj["study_id"], stage="manifest")
+    manifest = _relative(root, selected["manifest"])
+    data = manifest.read_bytes()
+    report["manifest_sha256"] = digest(data)
+    if report["manifest_sha256"] != selected["sha256"]:
+        raise Stopped("manifest_digest_mismatch")
+    batch = document(data)
+    if batch.get("schema_version") != "piezolca.foreground-batch/2":
+        raise Stopped("unsupported_manifest")
+    # The native manifest has no study_id. A self-reported ID is not a binding.
+    # Stage one admits only the fixed A13 manifest, including its case hashes.
+    if report["manifest_sha256"] != A13:
+        raise Stopped("unregistered_study_input")
+    (pair,) = batch["pairs"]
+    if selected["pair_id"] != pair["id"]:
+        raise Stopped("pair_mismatch")
+    report.update(pair_id=pair["id"], stage="cases", cases=[])
+    files = {"request.json": raw, selected["manifest"]: data}
+    for case in batch["cases"]:
+        path = _relative(manifest.parent, case["input"])
+        blob = path.read_bytes()
+        actual = digest(blob)
+        report["cases"].append({"id": case["id"], "sha256": actual})
+        if actual != case["sha256"]:
+            raise Stopped("case_digest_mismatch")
+        files[path.relative_to(root).as_posix()] = blob
+    if len(files) != 4:
+        raise Stopped("ambiguous_snapshot")
+    return timeout, files
+
+
+def _destination(output, root):
+    if os.path.lexists(output):
+        raise FileExistsError
+    parent = output.parent.resolve(strict=True)
+    _outside_runs(parent)
+    if parent.is_relative_to(root):
+        raise Stopped("output_in_provider")
+    dest = parent / output.name
+    dest.mkdir(mode=0o700)
+    return dest
+
+
+def _prepare(partial, files, timeout, report):
+    source = partial / "source"
+    source.mkdir()
+    hashes = {}
+    for name, blob in files.items():
+        path = source / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(blob)
+        hashes[name] = digest(blob)
+    worker = Path(__file__).with_name("_snapshot.py").resolve()
+    for name in ("inventory", "seal"):
+        report["stage"] = name
+        step = {"step": name}
+        report["steps"].append(step)
+        args = [sys.executable, "-I", "-B", "-S", str(worker), name, report["run_id"]]
+        response = execute(args, partial / name, timeout, step)
+        expected = {"step": name, "run_id": report["run_id"], "files": hashes}
+        if name == "seal":
+            expected["inventory_sha256"] = report["steps"][0]["stdout_sha256"]
+        if response != expected:
+            raise Stopped("snapshot_mismatch", "io_error")
+        report["last_completed"] = name
+    report["snapshot"] = hashes
+
+
+def _publish(folder, name, data):
+    temp = folder / ".receipt.tmp"
+    temp.write_bytes(encoded(data))
+    temp.rename(folder / name)
+
+
+def run_study(request, *, config, output_dir, prepare_only=False):
+    """Return an operation receipt. Preparation must be explicitly requested."""
+    report = receipt("run")
+    report.update(
+        run_id=str(uuid.uuid4()),
+        stage="provider",
+        steps=[],
+        last_completed=None,
+        scientific_result=None,
+    )
+    dest = None
+    try:
+        provider, root = registration(config)
+        report["provider"] = provider
+        if root is None:
+            report.update(status=provider["status"], issues=provider["issues"])
+            return report
+        timeout, files = _snapshot(Path(request), report)
+        report["stage"] = "operation"
+        if type(prepare_only) is not bool:
+            raise Stopped("invalid_mode")
+        if not prepare_only:
+            raise Stopped("native_execution_unavailable", "missing")
+        report["stage"] = "output"
+        dest = _destination(Path(output_dir), root)
+        (dest / ".actilca-run").write_text(report["run_id"], encoding="ascii")
+        partial = dest / ".incomplete"
+        partial.mkdir()
+        _prepare(partial, files, timeout, report)
+        report["stage"] = "publish"
+        partial.rename(dest / "evidence")
+        ready = {**report, "status": "prepared", "stage": "prepared"}
+        _publish(dest, "prepared.json", ready)
+        return ready
+    except (Stopped, OSError, KeyboardInterrupt) as exc:
+        reject(report, exc)
+    except (ValueError, RuntimeError):
+        reject(report, Stopped("invalid_path"))
+    if dest is not None:
+        # If the volume is full the structured return value remains authoritative.
+        try:
+            _publish(dest, "failure.json", report)
+        except OSError:
+            report["issues"].append(
+                {"code": "failure_record_unwritable", "stage": "publish"}
+            )
+    return report
