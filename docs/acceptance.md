@@ -1,4 +1,4 @@
-# ActiLCA 0.3.0.dev5 acceptance
+# ActiLCA 0.3.0.dev6 acceptance
 
 [本地原生计算 / Local native runs](preparation.md) 仅支持登记的合成样例。离线复核可独立使用。The optional native path requires a pinned local PiezoLCA 2.7.0 copy. Use --prepare-only to stop before calculation.
 
@@ -11,15 +11,15 @@ Start with a clean Git checkout. Use Python 3.11 and setuptools on the build mac
 ~~~sh
 export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct -- src pyproject.toml)
 python -m pip wheel --no-build-isolation --no-index -w dist .
-python -I tools/accept.py dist/actilca-0.3.0.dev5-py3-none-any.whl --commit "$(git rev-parse HEAD)" --report acceptance.json
+python -I tools/accept.py dist/actilca-0.3.0.dev6-py3-none-any.whl --commit "$(git rev-parse HEAD)" --report acceptance.json
 ~~~
 
 On Windows use a fresh PowerShell window in the checkout. When using a portable interpreter substitute its full executable path for py -3.11.
 
 ~~~powershell
 $sha = git rev-parse HEAD
-Get-FileHash .\dist\actilca-0.3.0.dev5-py3-none-any.whl -Algorithm SHA256
-py -3.11 -I .\tools\accept.py .\dist\actilca-0.3.0.dev5-py3-none-any.whl --commit $sha --report acceptance.json
+Get-FileHash .\dist\actilca-0.3.0.dev6-py3-none-any.whl -Algorithm SHA256
+py -3.11 -I .\tools\accept.py .\dist\actilca-0.3.0.dev6-py3-none-any.whl --commit $sha --report acceptance.json
 if ($LASTEXITCODE -ne 0) { throw "Acceptance failed" }
 ~~~
 
@@ -48,3 +48,13 @@ The runtime section records the receiving interpreter, prefix, installed package
 ## Run packages
 
 Use the [offline check and rerun card](run-package.md) with a fresh synthetic run. Keep the receipt outside the package. Check both comparable and restricted cases. Unit tests alone do not prove provider execution or offline isolation.
+
+## 跨平台复验 / Platform checks
+
+同一提交导出两次并核对 wheel 字节。四个接收环境先取最小合成输入包，断网完成安装、卸载、重装以及中立复核，再取回源码和测试侧对照资料。安装端不附带参考文件。全套核验另查锁定的 PiezoLCA、旧包复读、缺件、超时、中断及竞争写入。仅用测试端的慢进程触发超时与中断。结果中的进程退出、跳过项及输入摘要需分别核对。
+
+Build twice from clean exports and select one wheel. Each job collects results before either checkout, then compares every stable file with a second pass and with the other receivers. The optional integration test uses the pinned provider in a separate environment. Only the process timing fixture substitutes a slow worker. CI provides engineering evidence. Independent human review, scientific validation and publication require separate decisions.
+
+保留原环境、旧 wheel 和运行包的外部摘要。回退时在新目录安装对应版本，只读核对原件。不要覆盖运行目录或给旧清单改版本号。此候选不用于真实工艺排名。
+
+Keep the previous environment, wheel and external manifest digest. Install the matching reader in a fresh directory and verify the original bundle without edits. Candidate checks do not authorize real-world process ranking.

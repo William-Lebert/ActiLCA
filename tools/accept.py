@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WIN = os.name == "nt"
 MAC = sys.platform == "darwin"
-VERSION = "0.3.0.dev5"
+VERSION = "0.3.0.dev6"
 
 
 def sha(path):
@@ -91,6 +91,87 @@ def verify_wheel(wheel):
             b"actilca = actilca.cli:main" in archive.read(prefix + "entry_points.txt"),
             "entry point",
         )
+
+
+def offline_probe(py, run, results):
+    # Only in the fresh receiver job, before either source checkout exists.
+    require(
+        not any(
+            (ROOT / name).exists()
+            for name in (".git", "src", "tests", "examples/reference", "provider")
+        ),
+        "unexpected checkout",
+    )
+    require(not list((ROOT / "examples").rglob("expected.json")), "reference data")
+    probe = """import socket,sys,importlib.util
+assert importlib.util.find_spec('piezolca') is None
+try:
+    with socket.socket() as s:
+        s.settimeout(2)
+        s.connect(('192.0.2.1', 443))
+except (PermissionError, OSError) as e:
+    code = getattr(e, 'winerror', None) or e.errno
+    assert code in (1, 13, 101, 10013), e
+    print(code)
+else:
+    raise RuntimeError('network allowed')"""
+    code = int(run([py, "-I", "-c", probe], protect=False).stdout)
+    results.setdefault("denials", []).append(code)
+
+
+def domains(root, work, cli, data, results):
+    out = {}
+    source = root / "domains"
+    shutil.copytree(ROOT / "examples/domains", source)
+    decoy = root / ("piezolca.cmd" if WIN else "piezolca")
+    decoy.write_text(
+        ("@echo off\n" if WIN else "#!/bin/sh\n") + "echo hit > unwanted\n"
+    )
+    decoy.chmod(0o700)
+    for key, value in [
+        ("chemical", "-1"),
+        ("material-5", "0.4"),
+        ("design", "-1"),
+        ("bracket", "-0.6"),
+    ]:
+        base = source / key
+        for negative in (False, True):
+            name = key + ("-conflict" if negative else "")
+            spec = base / "review.json"
+            if negative:
+                obj = json.loads(spec.read_bytes())
+                obj["cases"][obj["target"]]["quality"] = "different requirement"
+                spec = base / "changed.json"
+                spec.write_bytes(json.dumps(obj).encode())
+            dest = work / name
+            receipt = data(
+                [
+                    cli,
+                    "review",
+                    base / "source.json",
+                    "--spec",
+                    spec,
+                    "--output-dir",
+                    dest,
+                ]
+            )
+            obj = json.loads((dest / "result.json").read_bytes())
+            require(
+                obj["native_verification"] == "NOT_RUN"
+                and obj["comparison"]
+                == ("not_comparable" if negative else "comparable")
+                and obj["total_difference"]["value"] == (None if negative else value),
+                name,
+            )
+            out[name] = receipt["artifacts"]
+    energy = source / "energy.json"
+    obj = json.loads(energy.read_bytes())
+    obj["records"][0]["unit"] = "W"
+    power = source / "power.json"
+    power.write_bytes(json.dumps(obj).encode())
+    require(data([cli, "inspect", power], 2)["status"] == "invalid", "power")
+    require(not (work / "unwanted").exists(), "provider discovery")
+    results["domains"] = out
 
 
 def accept_reviews(root, work, module, cli, py, env, run, data, results):
@@ -191,6 +272,9 @@ def accept_reviews(root, work, module, cli, py, env, run, data, results):
     )
     run([cli, "review", root / "01-pair/source.json"], 2)
 
+    if results.get("collection"):
+        return
+
     def as_number(v):
         return Fraction(v) if v is not None else None
 
@@ -249,6 +333,13 @@ def accept_reviews(root, work, module, cli, py, env, run, data, results):
 def test(root, wheel, results):
     root = root.resolve()
     shutil.copyfile(wheel, root / wheel.name)
+    results["inputs"] = {
+        p.relative_to(ROOT).as_posix(): sha(p)
+        for p in (ROOT / "examples").rglob("*")
+        if p.is_file()
+        and p.name != "expected.json"
+        and p.relative_to(ROOT).parts[1] in {"valid", "invalid", "review", "domains"}
+    }
     for name in ["valid", "invalid"]:
         shutil.copytree(ROOT / "examples" / name, root / name)
     originals = {p: sha(p) for p in root.glob("*/*.*")}
@@ -291,7 +382,11 @@ def test(root, wheel, results):
     def run(args, rc=0, protect=True):
         cmd = [str(a) for a in args]
         prefix = []
-        if MAC and protect:
+        if (
+            MAC
+            and not results.get("collection")
+            and (protect or cmd[:2] == [py, "-I"] and "pip" in cmd)
+        ):
             profile = "(version 1)(allow default)(deny network*)"
             for path in blocked:
                 profile += (
@@ -299,7 +394,11 @@ def test(root, wheel, results):
                     + json.dumps(str(path), ensure_ascii=False)
                     + "))"
                 )
-            for path in [root / "valid", root / "invalid", root / "env"]:
+            for path in [
+                root / "valid",
+                root / "invalid",
+                *([root / "env"] if protect else []),
+            ]:
                 profile += (
                     "(deny file-write* (subpath "
                     + json.dumps(str(path), ensure_ascii=False)
@@ -310,6 +409,13 @@ def test(root, wheel, results):
             prefix + cmd, env=env, cwd=work, capture_output=True, check=False
         )
         results["commands"].append([cmd, response.returncode])
+        if os.getenv("GITHUB_ACTIONS") == "true":
+            results.setdefault("streams", []).append(
+                [
+                    hashlib.sha256(b).hexdigest()
+                    for b in (response.stdout, response.stderr)
+                ]
+            )
         require(
             response.returncode == rc,
             (cmd, response.returncode, response.stderr[-1000:], response.stdout[-300:]),
@@ -327,12 +433,16 @@ def test(root, wheel, results):
         )
         return obj
 
+    if results.get("collection"):
+        offline_probe(py, run, results)
     run(install, protect=False)
     results["pip_check"] = run(pip + ["check"]).stdout.decode().strip()
     results["packages"] = json.loads(run(pip + ["list", "--format=json"]).stdout)
     results["runtime"] = check_runtime(run, py, cli)
     results["installed"] = results["runtime"]["package"]
-    if MAC:
+    if results.get("collection"):
+        offline_probe(py, run, results)
+    elif MAC:
         # Probe the actual sandbox used by the receiver, with no external request.
         probe = """import socket,sys,pathlib
 try:
@@ -480,6 +590,15 @@ else:raise RuntimeError('install writable')"""
     require(all(sha(p) == h for p, h in originals.items()), "changed input")
     require(sha(root / wheel.name) == sha(wheel), "changed wheel")
     accept_reviews(root, work, module, cli, py, env, run, data, results)
+    results["invalid"] = {name: issue["code"] for name, issue in bad}
+    require(
+        len(results["outputs"]) == 6 and len(results["invalid"]) == 8,
+        "fixture coverage",
+    )
+    env["PATH"] = str(root) + os.pathsep + env["PATH"]
+    domains(root, work, cli, data, results)
+    if results.get("collection"):
+        return
     # Open test-side expected data only after completing all receiver operations.
     expected = json.loads((ROOT / "examples/reference/expected.json").read_bytes())
     for name, issue in bad:
@@ -503,11 +622,6 @@ else:raise RuntimeError('install writable')"""
                         ),
                         field,
                     )
-    results["invalid"] = {name: issue["code"] for name, issue in bad}
-    require(
-        len(results["outputs"]) == 6 and len(results["invalid"]) == 8,
-        "fixture coverage",
-    )
     command = [py, "-I", "-m", "unittest", "discover", "-s", str(ROOT / "tests"), "-v"]
     sub = run(command, protect=False)
     results["unit_tests"] = sub.stderr.decode(errors="replace") + sub.stdout.decode(
@@ -521,9 +635,16 @@ if __name__ == "__main__":
     ap.add_argument("wheel", type=Path)
     ap.add_argument("--report", type=Path, required=True)
     ap.add_argument("--commit", required=True)
+    ap.add_argument(
+        "--collect",
+        action="store_true",
+        help="Run only on a minimal offline kit without references or source",
+    )
     args = ap.parse_args()
     wheel = args.wheel.resolve()
     results = {
+        "collection": args.collect,
+        "system": platform.system(),
         "commit": args.commit,
         "wheel": wheel.name,
         "sha256": sha(wheel),
@@ -545,9 +666,15 @@ if __name__ == "__main__":
         verify_wheel(wheel)
         with tempfile.TemporaryDirectory() as d:
             test(Path(d), wheel, results)
-        results["status"] = "PASS"
-        print("PASS receiver checks, 6 valid inputs and 8 invalid inputs", flush=True)
+        results["status"] = "COLLECTED" if args.collect else "PASS"
+        print(
+            results["status"],
+            "receiver checks, 6 valid inputs and 8 invalid inputs",
+            flush=True,
+        )
     finally:
+        if os.getenv("GITHUB_ACTIONS") == "true":
+            results["exit_codes"] = [code for _, code in results.pop("commands")]
         args.report.write_text(
             json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )

@@ -4,6 +4,8 @@ permissions:
   contents: read
 jobs:
   build:
+    outputs:
+      digest: ${{ steps.make.outputs.digest }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -14,18 +16,27 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
-      - name: Build one wheel
+      - name: Build one candidate twice and check the bytes
+        id: make
         run: |
           git rev-parse HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           python -m pip install pip==26.1.2 setuptools==82.0.1
           export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct -- src pyproject.toml)
-          python -m pip wheel --no-build-isolation --no-deps --no-index -w dist .
-          sha256sum dist/*.whl
+          for slot in first second; do
+            mkdir "$RUNNER_TEMP/$slot"
+            git archive HEAD | tar -x -C "$RUNNER_TEMP/$slot"
+            (cd "$RUNNER_TEMP/$slot" && python -m pip wheel --no-cache-dir --no-build-isolation --no-index --no-deps -w dist .)
+          done
+          cmp "$RUNNER_TEMP/first"/dist/*.whl "$RUNNER_TEMP/second"/dist/*.whl
+          sha256sum "$RUNNER_TEMP/first"/dist/*.whl
+          echo "digest=$(sha256sum "$RUNNER_TEMP/first"/dist/*.whl | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+          python -I tools/accept_platform.py kit receive
+          cp "$RUNNER_TEMP/first"/dist/*.whl receive/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: candidate
-          path: dist/*.whl
+          path: receive/
           if-no-files-found: error
           retention-days: 7
   receiver:
@@ -39,62 +50,93 @@ jobs:
           - {os: windows-2022, python: '3.11'}
           - {os: macos-26-intel, python: '3.11'}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 25
+    env:
+      EXPECTED: ${{ needs.build.outputs.digest }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: ${{ matrix.python }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: candidate
-          path: dist
-      - name: Verify checkout and wheel on Windows
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $sha = git rev-parse HEAD
-          Write-Output $sha
-          if ($sha -ne $env:GITHUB_SHA) { throw "Checkout mismatch" }
-          $whl = (Get-ChildItem dist\*.whl).FullName
-          Get-FileHash $whl -Algorithm SHA256
-          python -I tools/accept.py $whl --commit $sha --report acceptance.json
-          if ($LASTEXITCODE -ne 0) { throw "Acceptance failed" }
-      - name: Verify checkout and wheel on Unix
+          path: receive
+      - name: Collect before checkout on Unix
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          git rev-parse HEAD
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          python -I tools/accept.py dist/*.whl --commit "$GITHUB_SHA" --report acceptance.json
+          test "$(shasum -a 256 receive/*.whl | cut -d ' ' -f 1)" = "$EXPECTED"
+          cmd=("$(command -v python)" -I receive/tools/accept.py receive/*.whl --commit "$GITHUB_SHA" --collect --report offline.json)
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            sandbox-exec -p '(version 1)(allow default)(deny network*)' "${cmd[@]}"
+          else
+            sudo -n unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups -- "${cmd[@]}"
+          fi
+      - name: Collect before checkout on a disposable Windows runner
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $whl = (Get-ChildItem receive\*.whl).FullName
+          if ((Get-FileHash $whl).Hash -ne $env:EXPECTED) { throw 'Candidate mismatch' }
+          $id = "offline-$env:GITHUB_RUN_ID-$env:GITHUB_JOB"
+          $py = (Get-Command python.exe).Source
+          try {
+            New-NetFirewallRule -DisplayName $id -Direction Outbound -Program $py -Action Block -Profile Any -ErrorAction Stop | Out-Null
+            python -I receive/tools/accept.py $whl --commit $env:GITHUB_SHA --collect --report offline.json
+            if ($LASTEXITCODE -ne 0) { throw 'Offline collection failed' }
+          } finally {
+            Remove-NetFirewallRule -DisplayName $id -ErrorAction SilentlyContinue
+          }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: current
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: prior
+          ref: 800df2baa29fc76e4b00d3c922db59724e136721
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: William-Lebert/piezocatalysis-LCA-modeling-skill
+          path: provider
+          ref: 3173b507dfae048765da70c382cd39fcedeb70ee
+          persist-credentials: false
+      - name: Compare offline output and run installed native checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -C current rev-parse HEAD
+          test "$(git -C current rev-parse HEAD)" = "$GITHUB_SHA"
+          python -I current/tools/accept.py receive/*.whl --commit "$GITHUB_SHA" --report acceptance.json
+          python -m pip install pip==26.1.2 setuptools==82.0.1
+          python -m pip wheel --no-build-isolation --no-index --no-deps -w previous ./prior
+          python -I current/tools/accept_platform.py verify platform.json --commit "$GITHUB_SHA" \
+            --provider provider --previous prior --wheel receive/*.whl --old-wheel previous/*.whl \
+            --offline offline.json --full acceptance.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: result-${{ matrix.os }}-${{ matrix.python }}
-          path: acceptance.json
+          path: |
+            offline.json
+            acceptance.json
+            platform.json
           if-no-files-found: error
           retention-days: 7
   compare:
-    needs: receiver
+    needs: [build, receiver]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: result-*
           path: reports
-      - name: Compare standard records and rejection codes
-        run: |
-          python3 - <<'PY'
-          import json, os, pathlib
-          reports = [json.loads(p.read_bytes()) for p in pathlib.Path("reports").glob("*/acceptance.json")]
-          assert len(reports) == 4
-          for report in reports:
-              print(report["commit"], report["platform"], report["python"], report["sha256"])
-              assert report["status"] == "PASS" and report["commit"] == os.environ["GITHUB_SHA"]
-              for key in ("sha256", "outputs", "invalid", "reviews"):
-                  assert report[key] == reports[0][key], key
-          PY
+      - name: Require four distinct receivers and a single candidate
+        env:
+          EXPECTED: ${{ needs.build.outputs.digest }}
+        run: python3 -I tools/accept_platform.py compare reports --commit "$GITHUB_SHA" --digest "$EXPECTED"
