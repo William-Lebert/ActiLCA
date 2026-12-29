@@ -22,6 +22,8 @@ python -m actilca verify-run R0
 - 运行电量按 PPC 减 PC。原版示例每批少用 0.20 kWh，每立方米合格水多用 0.05 kWh。按批电表与合格水量一起决定单位电耗。3 与 3.1 mg/L 门槛冲突时两项正式差值均空，无法导出中立对和七件报告。受控内部算术不作可用差值。
 - Original PPC minus PC gives −0.20 kWh per batch and +0.05 kWh per qualified m³. Unequal thresholds withhold both differences, the neutral pair and review files. The seven neutral artifacts verify only the declared arithmetic. No measured savings, ranking, LCIA or third-party review is established.
 
+锁定的成功步骤应当没有标准错误输出。若出现诊断，保留原始流并中止封存。The pinned successful steps are expected to have empty stderr. Any diagnostic is preserved and blocks completion.
+
 ## 新算与本地预览 / Rerun and local preview
 
 ```sh

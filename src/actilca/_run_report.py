@@ -152,7 +152,7 @@ def home(core, water, mapping, changes):
     history = core["steps"][-1]["ended"]
     body = f"""<small>历史记录 / Saved record · {escape(history)} · {escape(core["pair_id"])}<br>
 Run <code>{escape(core["run_id"])}</code> · v{escape(core["software_version"])}</small>
-<p>打开本页不执行验包或计算。Opening this page does not verify or rerun the study.</p>
+
 <p>四环素 · 反应启动至分离 · 130 min 内的终端样 · PPC 减 PC<br>
 <small>Tetracycline · Reactor through separation · Terminal sample within 130 min · PPC − PC</small></p>
 <p>本页展示历史核验。打开页面不会重新核验或计算。<br><small>Static record only. Viewing does not recheck or rerun.</small></p>\n<h2>01　原生历史记录 / PiezoLCA 2.7.0</h2>
@@ -161,6 +161,7 @@ Run <code>{escape(core["run_id"])}</code> · v{escape(core["software_version"])}
 <h2>02　原量与独立核算 / ActiLCA calculation</h2>
 <section><table><thead><tr><th>工艺<br>Case</th><th>批电量<br>kWh</th><th>净量<br>m³</th><th>强度<br>kWh/m³</th><th>终端样<br>Sample</th></tr></thead><tbody>{rows}</tbody></table>"""
     if allowed:
+        body += "<p>同一出水门槛 / Common threshold ≤ 3 mg/L</p>"
         d = calc["service"]
         check = next(
             t

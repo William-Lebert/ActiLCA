@@ -19,6 +19,7 @@ import actilca
 from actilca import _native as native
 from actilca import provider
 from actilca._snapshot import inventory
+from actilca.exchange import digest, encoded
 from actilca.run import REQUEST
 
 
@@ -61,6 +62,32 @@ def request(inputs, pair="pair-1"):
     return path
 
 
+def check_rewritten_stream(work):
+    # Alter a disposable copy only. Even a fresh set of matching hashes must
+    # not authorize a diagnostic on a step that should have been silent.
+    dest = work / "rewritten-stream"
+    shutil.copytree(work / "normal", dest)
+    root = load(dest / "run.json")
+    core = load(dest / "native.json")
+    name = "evidence/preflight/stderr.bin"
+    (dest / name).write_bytes(b"unexpected diagnostic")
+    item = root["members"][name]
+    item.update(bytes=(dest / name).stat().st_size, sha256=sha(dest / name))
+    core["steps"][2]["stderr_sha256"] = item["sha256"]
+    del core["run_manifest_sha256"]
+    root["native_projection_sha256"] = digest(encoded(core))
+    (dest / "run.json").write_bytes(encoded(root))
+    core["run_manifest_sha256"] = sha(dest / "run.json")
+    (dest / "native.json").write_bytes(encoded(core))
+    op = actilca.verify_run(dest)
+    require(
+        op["file_integrity"] == "matched"
+        and op["status"] == "io_error"
+        and op["issues"][0]["code"] == "unexpected_step_diagnostic",
+        op,
+    )
+
+
 def check(root, work):
     work.mkdir()
     cfg = work / "local.json"
@@ -89,6 +116,15 @@ def check(root, work):
         log[label] = [result["status"], result["stage"], result["issues"]]
         require(result["status"] == status, (label, log[label]))
         if status == "native_verified":
+            checked = actilca.verify_run(
+                work / label, expected_sha256=result["run_manifest_sha256"]
+            )
+            require(
+                checked["status"] == "verified"
+                and not checked["native_executed"]
+                and checked["root_match"] == "matched",
+                label,
+            )
             decision = result["water_comparison"]
             water = work / label / "evidence/water"
             require(
@@ -132,6 +168,7 @@ def check(root, work):
         return result
 
     original = trial("normal", main)
+    check_rewritten_stream(work)
     folder = work / "normal/evidence/batch-output"
     baseline = inventory(folder)
     manifest = main / "paired-batch.json"

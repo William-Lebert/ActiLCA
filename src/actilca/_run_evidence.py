@@ -174,6 +174,9 @@ def read_steps(files, core, manifest, selected, timeout):
             and files[basekey + "argv.json"] == encoded(expected[name]),
             "step_binding",
         )
+        # These pinned, successful A13 commands are silent on stderr. Preserve any
+        # diagnostic in the private evidence, but never attest to a clean run.
+        require(not files[basekey + "stderr.bin"], "unexpected_step_diagnostic")
         record = {k: step[k] for k in ("started", "ended", "pid", "elapsed_s")}
         record.update(
             step=name,
