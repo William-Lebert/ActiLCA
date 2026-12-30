@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite ActiLCA using these details and record the exact version used."
+type: software
+title: "ActiLCA"
+version: "0.3.0"
+authors:
+  - family-names: "Pu"
+    given-names: "Xiaoyu"
+    orcid: "https://orcid.org/0009-0002-3687-7560"
+license: MIT
+repository-code: "https://github.com/William-Lebert/ActiLCA"

@@ -1,13 +1,21 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "actilca"
 version = "0.3.0"
-description = "Local inspection and normalization of traceable research exchange records"
+description = "Offline review of LCA results, process contributions and water treatment service comparisons"
+authors = [{name = "Xiaoyu Pu"}]
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = []
+
+[project.urls]
+Repository = "https://github.com/William-Lebert/ActiLCA"
+Documentation = "https://github.com/William-Lebert/ActiLCA/tree/HEAD/docs"
+Changelog = "https://github.com/William-Lebert/ActiLCA/releases"
 
 [project.scripts]
 actilca = "actilca.cli:main"

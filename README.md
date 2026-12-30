@@ -4,7 +4,11 @@
 
 ActiLCA is an offline tool for reviewing life cycle assessment (LCA) results in piezophotocatalytic water treatment. It checks process contributions, compares scenarios and calculates electricity use per cubic metre of treated water meeting a specified quality target.
 
-**v0.3.0 · 内部验收，尚未发布 / Candidate, unreleased** · [领域核验与恢复 / Domain checks](docs/domains.md) · [运行包复读 / Verify a run](docs/run-package.md) · [原生计算 / Native runs](docs/preparation.md) · [v0.2.5 维护记录 / Maintenance](docs/maintenance.md) · [跨平台测试 / CI](https://github.com/William-Lebert/ActiLCA/actions/workflows/acceptance.yml)
+**0.3.0** · [发行状态 / Releases](https://github.com/William-Lebert/ActiLCA/releases) · [版本变化 / Changes](CHANGELOG.md) · [兼容范围与引用 / Compatibility and citation](docs/release.md) · [工程测试 / CI](https://github.com/William-Lebert/ActiLCA/actions/workflows/acceptance.yml)
+
+导入、复核和同版运行包验证都可独立运行，无需联网或大模型。只有显式运行登记的合成水处理案例 A13 才需要本地 PiezoLCA v2.7.0。只准备输入时使用 `--prepare-only`。
+
+Import, review and verification of matching run packages work offline without a language model. Only the optional native calculation for synthetic water case A13 needs a local PiezoLCA 2.7.0 copy. Use `--prepare-only` to stop before calculation.
 
 ## 快速开始 / Quick start
 
@@ -24,13 +28,11 @@ The target uses 0.20 kWh less per batch and 0.05 kWh more per qualifying cubic m
 
 在只能观测部分反应状态的虚拟反应器中，多测一次水质，能否减少达到同一出水目标所需的环境负担？ActiLCA 的长期研究方向是基于仿真的具身智能，以生命周期评价指导主动感知与序贯决策。当前版本提供离线结果复核，虚拟反应器与策略学习仍在规划中。
 
-In a partially observable virtual reactor, can one more water quality measurement reduce the environmental burden of meeting the same effluent target? Our research direction is simulation-based embodied AI, with LCA guiding active sensing and sequential decision-making. The current release supports offline review. Virtual reactors and policy learning are planned.
+In a partially observable virtual reactor, can one more water quality measurement reduce the environmental burden of meeting the same effluent target? Our research direction is simulation-based embodied AI, with LCA guiding active sensing and sequential decision-making. ActiLCA 0.3.0 supports offline review. Virtual reactors and policy learning are planned.
 
 ## 文档 / Documentation
 
 - [数据格式与示例 / Input formats and examples](docs/quick-start.md) · [复核指南 / Review guide](docs/review.md)
 - [验收流程 / Acceptance protocol](docs/acceptance.md) · [合成案例 / Synthetic cases](examples/review)
-
-导入和复核可独立离线运行，无需大模型。开发版可选用本地 PiezoLCA v2.7.0 核验登记的合成配对，独立复算批电量差和单位合格水电耗差。仅准备输入请使用 `--prepare-only`。
-
-Import and review work offline without a language model. This development build can also run registered synthetic pairs with a local PiezoLCA 2.7.0 copy and independently recalculate the batch and service differences. Use `--prepare-only` to skip computation.
+- [原生计算 / Native runs](docs/preparation.md) · [运行包复读 / Verify a run](docs/run-package.md) · [领域核验与恢复 / Domain checks](docs/domains.md)
+- [许可 / License](LICENSE) · [引用 / Cite ActiLCA](CITATION.cff) · [维护记录 / Maintenance](docs/maintenance.md)

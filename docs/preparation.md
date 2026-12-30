@@ -6,7 +6,7 @@
 
 ## 1　准备本地副本 / Local files
 
-使用全新环境安装本分支的 [wheel](quick-start.md)。准备源提交为 `3173b507dfae048765da70c382cd39fcedeb70ee` 的 PiezoLCA v2.7.0 原始归档副本。仅需该副本下的下列内容。不要在当前工作树直接更改分支，不要把本地配置加入版本管理。
+使用全新环境安装同版 [wheel](quick-start.md)。准备源提交为 `3173b507dfae048765da70c382cd39fcedeb70ee` 的 PiezoLCA v2.7.0 原始归档副本。仅需该副本下的下列内容。不要在当前工作树直接更改分支，不要把本地配置加入版本管理。
 
 Install the [wheel](quick-start.md) in a fresh environment. Use a clean copy of the pinned archive, separate from any working checkout. Only the following files are needed. Keep configuration and output private.
 

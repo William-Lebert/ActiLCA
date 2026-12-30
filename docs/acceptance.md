@@ -2,11 +2,11 @@
 
 [本地原生计算 / Local native runs](preparation.md) 仅支持登记的合成样例。离线复核可独立使用。The optional native path requires a pinned local PiezoLCA 2.7.0 copy. Use --prepare-only to stop before calculation.
 
-The candidate implements AL-0.2/1.0.0 with AL-0.1/1.1.0 regression coverage. The exchange/1 commands and base receiver tests need no provider, solver, model server or network. A passed import certifies format and internal record consistency only. The optional research fixtures have no runtime dependency on the package.
+The 0.3.0 checks include AL-0.2/1.0.0 and AL-0.1/1.1.0 regression coverage. The exchange/1 commands and base receiver tests need no provider, solver, model server or network. A passed import certifies format and internal record consistency only. The optional research fixtures have no runtime dependency on the package.
 
 ## Receiver protocol
 
-Start with a clean Git checkout. Use Python 3.11 and setuptools on the build machine. Build once and use the same wheel for every receiver. Set SOURCE_DATE_EPOCH to the last source or packaging commit timestamp for a repeatable build. A new directory is required for each imported case. Do not install an editable checkout.
+Start with a clean Git checkout. Use Python 3.11, pip 26.1.2 and setuptools 82.0.1. Build from two independent clean exports and compare the bytes before sharing one wheel. The commands below show one local pass. Set SOURCE_DATE_EPOCH to the last source or packaging commit timestamp for a repeatable build. A new directory is required for each imported case. Do not install an editable checkout.
 
 ~~~sh
 umask 022
@@ -56,6 +56,6 @@ Use the [offline check and rerun card](run-package.md) with a fresh synthetic ru
 
 Build twice from clean exports and select one wheel. Each job collects results before either checkout, then compares every stable file with a second pass and with the other receivers. The optional integration test uses the pinned provider in a separate environment. Only the process timing fixture substitutes a slow worker. CI provides engineering evidence. Independent human review, scientific validation and publication require separate decisions.
 
-保留原环境、旧 wheel 和运行包的外部摘要。回退时在新目录安装对应版本，只读核对原件。不要覆盖运行目录或给旧清单改版本号。此候选不用于真实工艺排名。
+保留原环境、旧 wheel 和运行包的外部摘要。回退时在新目录安装对应版本，只读核对原件。不要覆盖运行目录或给旧清单改版本号。合成核验结果不能用于真实工艺排名。
 
-Keep the previous environment, wheel and external manifest digest. Install the matching reader in a fresh directory and verify the original bundle without edits. Candidate checks do not authorize real-world process ranking.
+Keep the previous environment, wheel and external manifest digest. Install the matching reader in a fresh directory and verify the original bundle without edits. Synthetic checks do not establish real-world process ranking.

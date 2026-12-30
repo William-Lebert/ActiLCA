@@ -5,13 +5,19 @@
 | 0.1.x | 从 b34bb65c97468cf75af6fc4c287fa87021246053 维护。保留 exchange/1、inspect、import、Python API、退出码及回执。基线通过 [六项 CI](https://github.com/William-Lebert/ActiLCA/actions/runs/51971319548)。 |
 | 0.2.x | 保留 0.1 的正常与失败路径，新增独立核验。review-spec/1 和 review-result/1 分开管理。 |
 
-对影响已交付版本的缺陷，在最早受影响的维护线上保留最小失败样本、修复和对应测试，再将适用修复带到新版本。修改单位、服务、精度或证据含义时先列出影响并复核受影响的输出。补丁需有实际修复，不预占版本。发布前从干净提交构建一次，运行平台矩阵并保存每次运行的提交、安装包摘要与差异。历史研究输出与原安装包单独留存。标签、Release 和归档按维护者授权办理。
+对影响已交付版本的缺陷，在最早受影响的维护线上保留最小失败样本、修复和对应测试，再将适用修复带到新版本。修改单位、服务、精度或证据含义时先列出影响并复核受影响的输出。补丁需有实际修复，不预占版本。发布前从同一干净提交独立构建两次并核对字节，运行平台矩阵并保存每次运行的提交、安装包摘要与差异。历史研究输出与原安装包单独留存。标签、Release 和归档按维护者授权办理。
 
 The 0.1 line preserves the original exchange and import contract. Reproduce shared defects on the earliest affected line and forward the fix and regression test. Recheck scientific outputs and preserve the original inputs and wheel. A passed test run does not publish a release.
 
+### 0.3.x
+
+安装、版本隔离与回退见[使用说明](release.md)。发现错误归因、单位偏差、覆盖原件或泄露时，停止使用受影响结果，保留原证据。先用独立合成样例复现。记录受影响版本、修复范围、重算方法及平台复验结果。安装或回退失败时暂停推荐对应平台。
+
+See [compatibility and recovery](release.md). If attribution, units, integrity or confidentiality are in doubt, withhold affected results and preserve the originals. Reproduce with synthetic inputs and document affected versions, fixes, recalculation steps and platform checks. Suspend a platform recommendation if installation or rollback fails.
+
 ### 0.2.1
 
-保留 0.2.0 的中立输入、命令、七件输出和闭合公式。新增证据与身份检查，见[复核指南](review.md)。修复只影响 review、验包及验收工具。共享的 exchange/1 读写保持不变。0.3.0 暂缓。
+保留 0.2.0 的中立输入、命令、七件输出和闭合公式。新增证据与身份检查，见[复核指南](review.md)。修复只影响 review、验包及验收工具。共享的 exchange/1 读写保持不变。
 
 The patch retains exchange/1, report formats and arithmetic. See the [review guide](review.md) for the stricter checks on identity, evidence and package contents.
 

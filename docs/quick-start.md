@@ -2,11 +2,13 @@
 
 [本地原生计算 / Local native runs](preparation.md) 仅支持登记的合成样例。离线复核可独立使用。The optional native path requires a pinned local PiezoLCA 2.7.0 copy. Use --prepare-only to stop before calculation.
 
+[版本、许可与回退 / Version, license and rollback](release.md) · [变更 / Changes](../CHANGELOG.md)
+
 ## 从源码构建 / Build from a checkout
 
-从 GitHub 下载源码后，在项目根目录先构建 wheel。使用已含 pip 和 setuptools 82.0.1 的 Python 3.11 构建环境。已有本地验收包可跳过此步。
+从 GitHub 下载源码后，在项目根目录先构建 wheel。使用已含 pip 26.1.2 和 setuptools 82.0.1 的 Python 3.11 构建环境。已有同一版本的 wheel 放在 dist/ 时可跳过此步。
 
-From the repository root, build with Python 3.11, pip and setuptools 82.0.1. Use py -3.11 on Windows. Skip this step if you already have the wheel in dist/.
+From the repository root, build with Python 3.11, pip 26.1.2 and setuptools 82.0.1. Use py -3.11 on Windows. Skip this step if you already have the wheel in dist/.
 
 ~~~sh
 python3 -m pip wheel --no-build-isolation --no-deps --no-index -w dist .
@@ -72,7 +74,7 @@ Build from a clean source directory with the build tools above. Run tests with t
 
 ~~~sh
 python -m pip wheel --no-build-isolation --no-index -w dist .
-python -m pip install --no-index --force-reinstall dist/actilca-0.3.0-py3-none-any.whl
+python -m pip install --no-index --no-cache-dir --force-reinstall dist/actilca-0.3.0-py3-none-any.whl
 python -I -m unittest discover -s tests -v
 python -I -B -S research/baseline/recompute.py --out reference-run --compare
 ~~~
