@@ -170,6 +170,46 @@ def _publish(folder, name, data):
     temp.rename(folder / name)
 
 
+def _published(dest, name, expected, ready):
+    """Resolve an interrupted rename using this invocation's original evidence."""
+    from ._run_evidence import read_tree
+    from .bundle import verify_run
+
+    # A directory listing distinguishes absence from an unreadable destination.
+    names = {p.name for p in dest.iterdir()}
+    terminals = names & {"prepared.json", "native.json", "failure.json"}
+    if (dest / ".actilca-run").read_bytes() != ready["run_id"].encode("ascii"):
+        raise Stopped("publication_unconfirmed", "io_error")
+    if not terminals:
+        return False
+    if terminals != {name} or ".receipt.tmp" in names or ".incomplete" in names:
+        raise Stopped("publication_unconfirmed", "io_error")
+    if name == "native.json":
+        proof = verify_run(dest, expected_sha256=ready["run_manifest_sha256"])
+        valid = proof["status"] == "verified" and (dest / name).read_bytes() == expected
+    else:
+        files = read_tree(dest)
+        prefix = "evidence/source/"
+        snapshot = {
+            k[len(prefix) :]: digest(v)
+            for k, v in files.items()
+            if k.startswith(prefix)
+        }
+        valid = (
+            names == {".actilca-run", "evidence", name}
+            and files[name] == expected
+            and snapshot == ready["snapshot"]
+            and all(
+                digest(files["evidence/" + step["step"] + "/stdout.bin"])
+                == step["stdout_sha256"]
+                for step in ready["steps"]
+            )
+        )
+    if not valid:
+        raise Stopped("publication_unconfirmed", "io_error")
+    return True
+
+
 def run_study(
     request,
     *,
@@ -189,6 +229,7 @@ def run_study(
         scientific_result=None,
     )
     dest = None
+    pending = None
     try:
         from .bundle import parent_record, seal
 
@@ -245,17 +286,34 @@ def run_study(
             ) as exc:
                 raise Stopped("invalid_run_evidence", "io_error") from exc
         report["stage"] = "publish"
-        _publish(dest, "prepared.json" if prepare_only else "native.json", ready)
+        name = "prepared.json" if prepare_only else "native.json"
+        pending = (name, encoded(ready), ready)
+        _publish(dest, name, ready)
         return ready
-    except (Stopped, OSError, KeyboardInterrupt) as exc:
+    except (Stopped, OSError, KeyboardInterrupt, ValueError, RuntimeError) as exc:
+        if pending is not None:
+            # Never write failure.json beside a committed or uncertain receipt.
+            try:
+                if _published(dest, *pending):
+                    print("Receipt already saved. Verify the result.", file=sys.stderr)
+                    return ready
+            except (
+                OSError,
+                Stopped,
+                KeyError,
+                KeyboardInterrupt,
+                ValueError,
+                RuntimeError,
+            ):
+                return reject(report, Stopped("publication_unconfirmed", "io_error"))
+        if isinstance(exc, (ValueError, RuntimeError)) and not isinstance(exc, Stopped):
+            exc = Stopped("invalid_path")
         reject(report, exc)
-    except (ValueError, RuntimeError):
-        reject(report, Stopped("invalid_path"))
     if dest is not None:
         # If the volume is full the structured return value remains authoritative.
         try:
             _publish(dest, "failure.json", report)
-        except OSError:
+        except (OSError, KeyboardInterrupt):
             report["issues"].append(
                 {"code": "failure_record_unwritable", "stage": "publish"}
             )

@@ -46,3 +46,17 @@ Fresh runs require the pinned provider and external inputs. Omit both parent opt
 准备记录、失败目录、预览都没有完整运行包资格。dev3 仍用原版查看原始结果，不能就地升级。
 
 Prepared, failed and preview folders are ineligible. Read dev3 artifacts with their original tools. No in-place upgrade.
+
+## 保存时取消 / Cancellation during save
+
+| 现场 / Observation | 处置 / Action |
+|---|---|
+| 计算中或最终改名前取消，退出 130 / Cancelled before the final rename | 保留现场，在全新目录重试。网页和根清单可能已出现。Keep this directory and retry in a fresh one. A page or manifest alone is insufficient. |
+| 回执已保存，取消到达较晚 / Receipt already saved | 程序核对本次记录后返回原成功回执和 0。仅有 prepared.json 表示输入准备完成，没有科研结果。A confirmed receipt retains its original success status. Preparation alone produces no scientific result. |
+| 保存失败，退出 1 / Save failed | 先排除占用或空间不足。保留失败目录，换目录重试。Check space and file locks. Keep the failed attempt and use a different output directory. |
+| publication_unconfirmed 或终端断开 / Uncertain delivery or lost terminal | 先用上方 verify-run 核对，切勿自动重算或修改旧目录。没有独立留存的摘要只能判断内部一致。Verify before retrying. Without a separately retained digest, only internal consistency can be checked. |
+| 同一目录既有成功回执又有 failure.json / Conflicting receipts | 停止引用，保留全部文件。不要删除失败标志。若需重算，在新目录显式运行。Withhold the result. Never remove the failure marker. Recompute explicitly in a new directory if needed. |
+
+一次正常取消不会把已经确认的成功改写为失败。回执写成后若终端中断，输出和进程退出状态可能无法送达。无论能否打开页面，科研结论仍受服务条件和证据范围限制。未验证掉电、强制结束进程或网络盘场景。
+
+A late cancellation cannot reverse a confirmed save. A disconnected terminal can still lose the response. Check service conditions and evidence limits before citing results. Power loss, forced termination and network storage fall outside these checks.

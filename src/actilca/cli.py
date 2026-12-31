@@ -92,6 +92,8 @@ def main():
         else:
             result = import_file(args.file, output_dir=args.output_dir)
         print(json.dumps(result, ensure_ascii=True, allow_nan=False))
+    except BrokenPipeError:
+        return 1
     except KeyboardInterrupt:
         return 130
     return {

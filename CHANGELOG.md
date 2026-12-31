@@ -4,6 +4,10 @@
 
 ## 0.3.0
 
+首发前修正了保存完成时取消可能留下相反回执的问题。遇到无法确认的保存状态，请按[恢复说明](docs/run-package.md)保留现场并核验。计算公式和证据限制保持不变。
+
+A late cancellation now checks the saved receipt before reporting an outcome. Keep any uncertain directory for verification. Arithmetic and evidence limits are unchanged.
+
 相对 0.2.5，保留 exchange/1 导入和离线复核。新增以下能力。
 
 - 可选调用固定的本地 PiezoLCA v2.7.0，为登记的合成水处理案例 A13 计算两种工艺的原始结果。仅准备输入需显式指定 `--prepare-only`。
