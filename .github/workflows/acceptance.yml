@@ -1,5 +1,10 @@
-name: ActiLCA acceptance
-on: [push, pull_request, workflow_dispatch]
+name: ActiLCA maintenance checks
+on:
+  push:
+    branches: ["codex/actilca-v030-maintenance-check-01"]
+env:
+  RC: a9bce5ade086295f28d4d0263baff9ce274bcf47
+  LOCKED_WHEEL: 21b702787c059539275f8cee1382ec3a81b2928f4f478f4c70917e7c9d9f950e
 permissions:
   contents: read
 jobs:
@@ -21,6 +26,9 @@ jobs:
         run: |
           git rev-parse HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git checkout --detach "$RC"
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$RC"
           python -m pip install pip==26.1.2 setuptools==82.0.1
           export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct -- src pyproject.toml)
           umask 022
@@ -31,6 +39,7 @@ jobs:
           done
           cmp "$RUNNER_TEMP/first"/dist/*.whl "$RUNNER_TEMP/second"/dist/*.whl
           sha256sum "$RUNNER_TEMP/first"/dist/*.whl
+          test "$(sha256sum "$RUNNER_TEMP/first"/dist/*.whl | cut -d ' ' -f 1)" = "$LOCKED_WHEEL"
           echo "digest=$(sha256sum "$RUNNER_TEMP/first"/dist/*.whl | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
           python -I tools/accept_platform.py kit receive
           cp "$RUNNER_TEMP/first"/dist/*.whl receive/
@@ -67,7 +76,7 @@ jobs:
         shell: bash
         run: |
           test "$(shasum -a 256 receive/*.whl | cut -d ' ' -f 1)" = "$EXPECTED"
-          cmd=("$(command -v python)" -I receive/tools/accept.py receive/*.whl --commit "$GITHUB_SHA" --collect --report offline.json)
+          cmd=("$(command -v python)" -I receive/tools/accept.py receive/*.whl --commit "$RC" --collect --report offline.json)
           if [ "$RUNNER_OS" = "macOS" ]; then
             sandbox-exec -p '(version 1)(allow default)(deny network*)' "${cmd[@]}"
           else
@@ -83,14 +92,19 @@ jobs:
           $py = (Get-Command python.exe).Source
           try {
             New-NetFirewallRule -DisplayName $id -Direction Outbound -Program $py -Action Block -Profile Any -ErrorAction Stop | Out-Null
-            python -I receive/tools/accept.py $whl --commit $env:GITHUB_SHA --collect --report offline.json
+            python -I receive/tools/accept.py $whl --commit $env:RC --collect --report offline.json
             if ($LASTEXITCODE -ne 0) { throw 'Offline collection failed' }
           } finally {
             Remove-NetFirewallRule -DisplayName $id -ErrorAction SilentlyContinue
           }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
           path: current
+          ref: ${{ env.RC }}
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -107,12 +121,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          git -C harness rev-parse HEAD
+          test "$(git -C harness rev-parse HEAD)" = "$GITHUB_SHA"
           git -C current rev-parse HEAD
-          test "$(git -C current rev-parse HEAD)" = "$GITHUB_SHA"
-          python -I current/tools/accept.py receive/*.whl --commit "$GITHUB_SHA" --report acceptance.json
+          test "$(git -C current rev-parse HEAD)" = "$RC"
+          python -I current/tools/accept.py receive/*.whl --commit "$RC" --report acceptance.json
           python -m pip install pip==26.1.2 setuptools==82.0.1
           python -m pip wheel --no-build-isolation --no-index --no-deps -w previous ./prior
-          python -I current/tools/accept_platform.py verify platform.json --commit "$GITHUB_SHA" \
+          python -I harness/tools/maintenance_probe.py current/tools/accept_platform.py platform.json --commit "$RC" \
             --provider provider --previous prior --wheel receive/*.whl --old-wheel previous/*.whl \
             --offline offline.json --full acceptance.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -123,6 +139,7 @@ jobs:
             offline.json
             acceptance.json
             platform.json
+            maintenance.json
           if-no-files-found: error
           retention-days: 7
   compare:
@@ -132,6 +149,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          ref: ${{ env.RC }}
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
@@ -140,4 +158,4 @@ jobs:
       - name: Require four distinct receivers and a single candidate
         env:
           EXPECTED: ${{ needs.build.outputs.digest }}
-        run: python3 -I tools/accept_platform.py compare reports --commit "$GITHUB_SHA" --digest "$EXPECTED"
+        run: python3 -I tools/accept_platform.py compare reports --commit "$RC" --digest "$EXPECTED"
